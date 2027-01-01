@@ -62,6 +62,9 @@ The application is primarily designed as a REST API but also includes console co
 | `EXCHANGE_RATE_API_ENDPOINT` | Currency converter API config | `https://open.er-api.com/v6/latest` |
 | `CACHE_PRODUCT_DATA` | Enable caching for product data | `true` |
 | `PRODUCT_CACHE_TTL` | Cache expiration for product data | `43200` (12 hours) |
+| `RATE_LIMIT_ENABLED` | Enable rate limit (true/false) | `false` |
+| `RATE_LIMIT_INTERVAL` | Rate limit interval (in seconds) | `60` |
+| `RATE_LIMIT_LIMIT` | Maximum requests count per interval for one IP address | `100` |
 | `EXCHANGE_DATA_CACHE_TTL` | Currency convertor API config | `86400` (1 day cache expiration) |
 | `DATABASE_DRIVER` | Database driver | `pdo_mysql` |
 | `DATABASE_VERSION` | Database version | `8.0.43` |

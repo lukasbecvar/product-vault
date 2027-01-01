@@ -6,7 +6,7 @@ WORKDIR /var/www
 
 # copy project file to image
 COPY . /var/www/
-COPY .docker/config/php.ini /usr/local/etc/php/php.ini
+COPY .docker/config/php-prod.ini /usr/local/etc/php/php.ini
 COPY .docker/config/apache.conf /etc/apache2/sites-available/000-default.conf
 
 # install required packages
@@ -31,3 +31,6 @@ RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 # enable rewrite module
 RUN a2enmod rewrite
+
+# create writable directories for cache and product assets
+RUN mkdir -p var storage config/jwt && chown -R www-data:www-data var storage config/jwt

@@ -6,6 +6,11 @@ on:
     types:
       - created
 
+# enable github actions token permissions for packages publish
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
@@ -30,7 +35,7 @@ jobs:
 
       # install composer dependencies
       - name: Install backend dependencies
-        run: composer install --ignore-platform-reqs --no-interaction --no-progress
+        run: composer install --no-dev --no-scripts --optimize-autoloader --ignore-platform-reqs --no-interaction --no-progress
 
       # build and push docker image
       - name: Build and push docker image
