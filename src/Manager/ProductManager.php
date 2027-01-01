@@ -3,6 +3,7 @@
 namespace App\Manager;
 
 use DateTime;
+use Throwable;
 use Exception;
 use App\Util\AppUtil;
 use App\Entity\Product;
@@ -214,66 +215,75 @@ class ProductManager
         $product->setPriceCurrency(strtoupper($priceCurrency));
         $product->setActive(true);
 
-        // save product entity to database
+        // create product with all relations in one transaction
+        $this->entityManager->beginTransaction();
         try {
-            $this->entityManager->persist($product);
-            $this->entityManager->flush();
-        } catch (Exception $e) {
-            $this->errorManager->handleError(
-                message: 'Product create error',
-                code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR,
-                exceptionMessage: $e->getMessage()
-            );
-        }
+            // save product entity to database
+            try {
+                $this->entityManager->persist($product);
+                $this->entityManager->flush();
+            } catch (Exception $e) {
+                $this->errorManager->handleError(
+                    message: 'Product create error',
+                    code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR,
+                    exceptionMessage: $e->getMessage()
+                );
+            }
 
-        // assign categories to product
-        if ($categories !== null) {
-            foreach ($categories as $categoryName) {
-                // get category
-                $category = $this->categoryManager->getCategoryByName($categoryName);
-
-                // check if category exists
-                if ($category === null) {
-                    $this->categoryManager->createCategory($categoryName);
+            // assign categories to product
+            if ($categories !== null) {
+                foreach (array_unique($categories) as $categoryName) {
+                    // get category
                     $category = $this->categoryManager->getCategoryByName($categoryName);
-                }
 
-                // check if category exist
-                if ($category === null) {
-                    $this->errorManager->handleError(
-                        message: 'Category: ' . $categoryName . ' not found and could not be created',
-                        code: JsonResponse::HTTP_NOT_FOUND
-                    );
-                }
+                    // check if category exists
+                    if ($category === null) {
+                        $this->categoryManager->createCategory($categoryName);
+                        $category = $this->categoryManager->getCategoryByName($categoryName);
+                    }
 
-                // assign category to product
-                $this->assignCategoryToProduct($product, $category);
+                    // check if category exist
+                    if ($category === null) {
+                        $this->errorManager->handleError(
+                            message: 'Category: ' . $categoryName . ' not found and could not be created',
+                            code: JsonResponse::HTTP_NOT_FOUND
+                        );
+                    }
+
+                    // assign category to product
+                    $this->assignCategoryToProduct($product, $category);
+                }
             }
-        }
 
-        // assign attributes to product
-        if ($attributes !== null) {
-            foreach ($attributes as $attributeItem) {
-                // get attribute
-                $attribute = $this->attributeManager->getAttributeByName($attributeItem['name']);
-
-                // check if attribute exists
-                if ($attribute === null) {
-                    $this->attributeManager->createAttribute($attributeItem['name']);
+            // assign attributes to product
+            if ($attributes !== null) {
+                foreach ($attributes as $attributeItem) {
+                    // get attribute
                     $attribute = $this->attributeManager->getAttributeByName($attributeItem['name']);
-                }
 
-                // check if attribute exist
-                if ($attribute === null) {
-                    $this->errorManager->handleError(
-                        message: 'Attribute: ' . $attributeItem['name'] . ' not found and could not be created',
-                        code: JsonResponse::HTTP_NOT_FOUND
-                    );
-                }
+                    // check if attribute exists
+                    if ($attribute === null) {
+                        $this->attributeManager->createAttribute($attributeItem['name']);
+                        $attribute = $this->attributeManager->getAttributeByName($attributeItem['name']);
+                    }
 
-                // assign attribute to product
-                $this->assignAttributeToProduct($product, $attribute, $attributeItem['attribute-value']);
+                    // check if attribute exist
+                    if ($attribute === null) {
+                        $this->errorManager->handleError(
+                            message: 'Attribute: ' . $attributeItem['name'] . ' not found and could not be created',
+                            code: JsonResponse::HTTP_NOT_FOUND
+                        );
+                    }
+
+                    // assign attribute to product
+                    $this->assignAttributeToProduct($product, $attribute, $attributeItem['attribute-value']);
+                }
             }
+
+            $this->entityManager->commit();
+        } catch (Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
         }
 
         // invalidate cache data
@@ -329,6 +339,9 @@ class ProductManager
         if ($priceCurrency !== null) {
             $product->setPriceCurrency(strtoupper($priceCurrency));
         }
+
+        // update last edit time
+        $product->setLastEditTime(new DateTime());
 
         // save product entity to database
         try {
@@ -505,6 +518,7 @@ class ProductManager
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $productId . '_currency_');
         $this->cacheManager->invalidateAllKeysStartsWith('product_list_search_');
+        $this->cacheManager->deleteCacheValue('product_stats');
 
         // log action
         $this->logManager->saveLog(
@@ -548,6 +562,9 @@ class ProductManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $product->addProductCategory($productCategory);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');
@@ -595,6 +612,9 @@ class ProductManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $product->removeProductCategory($productCategory);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');
@@ -647,6 +667,9 @@ class ProductManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $product->addProductAttribute($productAttribute);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');
@@ -745,6 +768,9 @@ class ProductManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $product->removeProductAttribute($productAttribute);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');

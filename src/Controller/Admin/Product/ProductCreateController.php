@@ -166,7 +166,7 @@ class ProductCreateController extends AbstractController
         }
 
         // check if categories length is greater than 0
-        if (count($data['categories']) == 0) {
+        if (!is_array($categories) || count($categories) == 0) {
             return $this->json([
                 'status' => 'error',
                 'message' => 'Product requires minimal 1 category.'

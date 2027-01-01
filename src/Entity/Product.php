@@ -178,11 +178,27 @@ class Product
      */
     public function getCategoriesRaw(): array
     {
-        return $this->product_categories->filter(
+        return array_values($this->product_categories->filter(
             fn(ProductCategory $pc) => $pc->getCategory() !== null
         )->map(
             fn(ProductCategory $pc) => $pc->getCategory() ? $pc->getCategory()->getName() : null
-        )->toArray();
+        )->toArray());
+    }
+
+    public function addProductCategory(ProductCategory $productCategory): static
+    {
+        if (!$this->product_categories->contains($productCategory)) {
+            $this->product_categories->add($productCategory);
+        }
+
+        return $this;
+    }
+
+    public function removeProductCategory(ProductCategory $productCategory): static
+    {
+        $this->product_categories->removeElement($productCategory);
+
+        return $this;
     }
 
     /**
@@ -198,11 +214,11 @@ class Product
      */
     public function getProductAttributesList(): array
     {
-        return $this->product_attributes->filter(
+        return array_values($this->product_attributes->filter(
             fn(ProductAttribute $pa) => $pa->getAttribute() !== null
         )->map(
             fn(ProductAttribute $pa) => $pa->getAttribute() ? $pa->getAttribute()->getName() : null
-        )->toArray();
+        )->toArray());
     }
 
     /**
@@ -210,16 +226,39 @@ class Product
      */
     public function getProductAttributesRaw(): array
     {
-        return $this->product_attributes->filter(
+        return array_values($this->product_attributes->filter(
             fn(ProductAttribute $pa) => $pa->getAttribute() !== null
         )->map(
             fn(ProductAttribute $pa) => $pa->getAttribute() ? $pa->getAttribute()->getName() . ': ' . $pa->getValue() : null
-        )->toArray();
+        )->toArray());
+    }
+
+    public function addProductAttribute(ProductAttribute $productAttribute): static
+    {
+        if (!$this->product_attributes->contains($productAttribute)) {
+            $this->product_attributes->add($productAttribute);
+        }
+
+        return $this;
+    }
+
+    public function removeProductAttribute(ProductAttribute $productAttribute): static
+    {
+        $this->product_attributes->removeElement($productAttribute);
+
+        return $this;
     }
 
     public function getIcon(): ?ProductIcon
     {
         return $this->icon;
+    }
+
+    public function setIcon(?ProductIcon $icon): static
+    {
+        $this->icon = $icon;
+
+        return $this;
     }
 
     public function getIconFile(): ?string
@@ -235,13 +274,29 @@ class Product
         return $this->images;
     }
 
+    public function addImage(ProductImage $image): static
+    {
+        if (!$this->images->contains($image)) {
+            $this->images->add($image);
+        }
+
+        return $this;
+    }
+
+    public function removeImage(ProductImage $image): static
+    {
+        $this->images->removeElement($image);
+
+        return $this;
+    }
+
     /**
      * @return array<int, string|null>
      */
     public function getImagesRaw(): array
     {
-        return $this->images->map(
+        return array_values($this->images->map(
             fn(ProductImage $pi) => $pi->getImageFile()
-        )->toArray();
+        )->toArray());
     }
 }

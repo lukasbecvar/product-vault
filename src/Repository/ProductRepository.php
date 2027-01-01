@@ -3,7 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Product;
+use Doctrine\ORM\QueryBuilder;
 use InvalidArgumentException;
+use App\Entity\ProductCategory;
+use App\Entity\ProductAttribute;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
@@ -21,6 +24,53 @@ class ProductRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Product::class);
+    }
+
+    /**
+     * Add filter conditions to product query (only active products are included)
+     *
+     * @param QueryBuilder $queryBuilder The query builder with product alias 'p'
+     * @param string|null $search Search text for name or description
+     * @param array<int|string, string>|null $attributeValues Attribute name-value pairs (product must match all of them)
+     * @param array<string>|null $categories List of category names (product must be in at least one of them)
+     *
+     * @return void
+     */
+    private function applyFilterCriteria(QueryBuilder $queryBuilder, ?string $search, ?array $attributeValues, ?array $categories): void
+    {
+        // add search condition
+        if (!empty($search)) {
+            $queryBuilder->andWhere(
+                $queryBuilder->expr()->orX(
+                    $queryBuilder->expr()->like('p.name', ':search'),
+                    $queryBuilder->expr()->like('p.description', ':search')
+                )
+            )->setParameter('search', '%' . $search . '%');
+        }
+
+        // add attribute filtering conditions
+        $index = 0;
+        foreach ($attributeValues ?? [] as $attributeName => $attributeValue) {
+            $queryBuilder->andWhere(
+                'EXISTS (SELECT pa' . $index . '.id FROM ' . ProductAttribute::class . ' pa' . $index
+                . ' JOIN pa' . $index . '.attribute a' . $index . ' WHERE pa' . $index . '.product = p'
+                . ' AND a' . $index . '.name = :attribute_name_' . $index
+                . ' AND pa' . $index . '.value = :attribute_value_' . $index . ')'
+            )->setParameter('attribute_name_' . $index, (string) $attributeName)
+                ->setParameter('attribute_value_' . $index, (string) $attributeValue);
+            $index++;
+        }
+
+        // add category filtering conditions
+        if (!empty($categories)) {
+            $queryBuilder->andWhere(
+                'EXISTS (SELECT pc.id FROM ' . ProductCategory::class . ' pc JOIN pc.category c'
+                . ' WHERE pc.product = p AND c.name IN (:categories))'
+            )->setParameter('categories', $categories);
+        }
+
+        // ensure only active products are included
+        $queryBuilder->andWhere('p.is_active = 1');
     }
 
     /**
@@ -45,48 +95,8 @@ class ProductRepository extends ServiceEntityRepository
     ): array {
         $queryBuilder = $this->createQueryBuilder('p');
 
-        // add search condition
-        if (!empty($search)) {
-            $queryBuilder->andWhere(
-                $queryBuilder->expr()->orX(
-                    $queryBuilder->expr()->like('p.name', ':search'),
-                    $queryBuilder->expr()->like('p.description', ':search')
-                )
-            )->setParameter('search', '%' . $search . '%');
-        }
-
-        // add attribute filtering conditions
-        if (!empty($attributeValues)) {
-            $queryBuilder->innerJoin('p.product_attributes', 'pa')
-                ->innerJoin('pa.attribute', 'a')
-                ->andWhere('a.name IN (:attributeNames)')
-                ->setParameter('attributeNames', array_keys($attributeValues));
-
-            $orX = $queryBuilder->expr()->orX();
-            foreach ($attributeValues as $attributeName => $attributeValue) {
-                $orX->add($queryBuilder->expr()->andX(
-                    $queryBuilder->expr()->eq('a.name', ':name_' . $attributeName),
-                    $queryBuilder->expr()->eq('pa.value', ':value_' . $attributeName)
-                ));
-                $queryBuilder->setParameter('name_' . $attributeName, $attributeName)
-                    ->setParameter('value_' . $attributeName, $attributeValue);
-            }
-            $queryBuilder->andWhere($orX)
-                ->groupBy('p.id')
-                ->having('COUNT(DISTINCT a.name) = :attributeCount')
-                ->setParameter('attributeCount', count($attributeValues));
-        }
-
-        // add category filtering conditions
-        if (!empty($categories)) {
-            $queryBuilder->innerJoin('p.product_categories', 'pc')
-                ->innerJoin('pc.category', 'c')
-                ->andWhere('c.name IN (:categories)')
-                ->setParameter('categories', $categories);
-        }
-
-        // ensure only active products are returned
-        $queryBuilder->andWhere('p.is_active = 1');
+        // add filter conditions
+        $this->applyFilterCriteria($queryBuilder, $search, $attributeValues, $categories);
 
         // add sorting
         if (!empty($sort)) {
@@ -97,6 +107,9 @@ class ProductRepository extends ServiceEntityRepository
                 throw new InvalidArgumentException('Invalid sort parameter. Allowed values: name, price, added_time.');
             }
         }
+
+        // add unique sorting to keep pagination stable
+        $queryBuilder->addOrderBy('p.id', 'ASC');
 
         // pagination
         $queryBuilder->setFirstResult(($page - 1) * $limit)->setMaxResults($limit);
@@ -129,45 +142,8 @@ class ProductRepository extends ServiceEntityRepository
         $queryBuilder = $this->createQueryBuilder('p')
             ->select('COUNT(DISTINCT p.id) AS total_items');
 
-        // add search condition
-        if (!empty($search)) {
-            $queryBuilder->andWhere(
-                $queryBuilder->expr()->orX(
-                    $queryBuilder->expr()->like('p.name', ':search'),
-                    $queryBuilder->expr()->like('p.description', ':search')
-                )
-            )->setParameter('search', '%' . $search . '%');
-        }
-
-        // add attribute filtering conditions
-        if (!empty($attributeValues)) {
-            $queryBuilder->innerJoin('p.product_attributes', 'pa')
-                ->innerJoin('pa.attribute', 'a')
-                ->andWhere('a.name IN (:attributeNames)')
-                ->setParameter('attributeNames', array_keys($attributeValues));
-
-            $orX = $queryBuilder->expr()->orX();
-            foreach ($attributeValues as $attributeName => $attributeValue) {
-                $orX->add($queryBuilder->expr()->andX(
-                    $queryBuilder->expr()->eq('a.name', ':name_' . $attributeName),
-                    $queryBuilder->expr()->eq('pa.value', ':value_' . $attributeName)
-                ));
-                $queryBuilder->setParameter('name_' . $attributeName, $attributeName)
-                    ->setParameter('value_' . $attributeName, $attributeValue);
-            }
-            $queryBuilder->andWhere($orX);
-        }
-
-        // add category filtering conditions
-        if (!empty($categories)) {
-            $queryBuilder->innerJoin('p.product_categories', 'pc')
-                ->innerJoin('pc.category', 'c')
-                ->andWhere('c.name IN (:categories)')
-                ->setParameter('categories', $categories);
-        }
-
-        // ensure only active products are counted
-        $queryBuilder->andWhere('p.is_active = 1');
+        // add filter conditions
+        $this->applyFilterCriteria($queryBuilder, $search, $attributeValues, $categories);
 
         // get the total number of items
         $totalItems = (int)$queryBuilder->getQuery()->getSingleScalarResult();
@@ -268,36 +244,10 @@ class ProductRepository extends ServiceEntityRepository
      */
     public function findByAttributesValues(array $attributeValues, ?array $categories = null): array
     {
-        $queryBuilder = $this->createQueryBuilder('p')
-            ->innerJoin('p.product_attributes', 'pa')
-            ->innerJoin('pa.attribute', 'a')
-            ->where('a.name IN (:attributeNames)')
-            ->andWhere('p.is_active = 1')
-            ->setParameter('attributeNames', array_keys($attributeValues));
+        $queryBuilder = $this->createQueryBuilder('p');
 
-        // add attribute filtering conditions
-        $orX = $queryBuilder->expr()->orX();
-        foreach ($attributeValues as $attributeName => $attributeValue) {
-            $orX->add($queryBuilder->expr()->andX(
-                $queryBuilder->expr()->eq('a.name', ':name_' . $attributeName),
-                $queryBuilder->expr()->eq('pa.value', ':value_' . $attributeName)
-            ));
-            $queryBuilder->setParameter('name_' . $attributeName, $attributeName)
-                ->setParameter('value_' . $attributeName, $attributeValue);
-        }
-        $queryBuilder->andWhere($orX);
-
-        // optionally filter by categories
-        if (!empty($categories)) {
-            $queryBuilder->innerJoin('p.product_categories', 'pc')
-                ->innerJoin('pc.category', 'c')
-                ->andWhere('c.name IN (:categories)')
-                ->setParameter('categories', $categories);
-        }
-
-        // group by product ID and ensure all attributes match
-        $queryBuilder->groupBy('p.id')->having('COUNT(DISTINCT a.name) = :attributeCount')
-            ->setParameter('attributeCount', count($attributeValues));
+        // add filter conditions
+        $this->applyFilterCriteria($queryBuilder, null, $attributeValues, $categories);
 
         return $queryBuilder->getQuery()->getResult();
     }

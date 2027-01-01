@@ -196,10 +196,8 @@ class CategoryManager
             );
         }
 
-        // invalidate cache data
-        $this->cacheManager->invalidateAllKeysStartsWith('product_list_search_');
-        $this->cacheManager->deleteCacheValue('product_categories');
-        $this->cacheManager->deleteCacheValue('product_stats');
+        // invalidate cache data (name is part of all cached product data)
+        $this->cacheManager->invalidateAllKeysStartsWith('product_');
 
         // log action
         $this->logManager->saveLog(
