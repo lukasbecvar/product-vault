@@ -41,6 +41,18 @@ class StorageUtil
     }
 
     /**
+     * Check if resource name is valid file name (without path parts)
+     *
+     * @param string $resourceName The resource name
+     *
+     * @return bool True if resource name is valid, false otherwise
+     */
+    public function isResourceNameValid(string $resourceName): bool
+    {
+        return preg_match('/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/D', $resourceName) === 1;
+    }
+
+    /**
      * Check if assets exist
      *
      * @param string $subPath The sub path (icons, images)
@@ -56,6 +68,11 @@ class StorageUtil
                 message: 'Invalid resource type: ' . $subPath,
                 code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR
             );
+        }
+
+        // check if resource name is valid
+        if (!$this->isResourceNameValid($resourceName)) {
+            return false;
         }
 
         // build storage resource path
@@ -85,6 +102,14 @@ class StorageUtil
             $this->errorManager->handleError(
                 message: 'Invalid resource type: ' . $subPath,
                 code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
+
+        // check if resource name is valid
+        if (!$this->isResourceNameValid($resourceName)) {
+            $this->errorManager->handleError(
+                message: 'Invalid resource name: ' . $resourceName,
+                code: JsonResponse::HTTP_BAD_REQUEST
             );
         }
 
@@ -126,6 +151,11 @@ class StorageUtil
             );
         }
 
+        // check if resource name is valid (block access outside of storage directory)
+        if (!$this->isResourceNameValid($resourceName)) {
+            return null;
+        }
+
         // build storage resource path
         $resourcePath = __DIR__ . '/../../storage/' . $this->appUtil->getEnvValue('APP_ENV') . '/' . $subPath;
 
@@ -162,6 +192,14 @@ class StorageUtil
             $this->errorManager->handleError(
                 message: 'Invalid resource type: ' . $subPath,
                 code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
+
+        // check if resource name is valid
+        if (!$this->isResourceNameValid($resourceName)) {
+            $this->errorManager->handleError(
+                message: 'Invalid resource name: ' . $resourceName,
+                code: JsonResponse::HTTP_BAD_REQUEST
             );
         }
 

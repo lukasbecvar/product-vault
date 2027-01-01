@@ -8,6 +8,7 @@ use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class StorageUtilTest
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  *
  * @package App\Tests\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class StorageUtilTest extends TestCase
 {
     private StorageUtil $storageUtil;
@@ -109,5 +111,41 @@ class StorageUtilTest extends TestCase
 
         // call test method
         $this->storageUtil->deleteStorageResource('invalid_type', 'test.txt');
+    }
+
+    /**
+     * Test check if resource name is valid
+     *
+     * @return void
+     */
+    public function testIsResourceNameValid(): void
+    {
+        // test valid names
+        $this->assertTrue($this->storageUtil->isResourceNameValid('a1B2c3.png'));
+        $this->assertTrue($this->storageUtil->isResourceNameValid('test-image-1.jpg'));
+
+        // test names with path parts
+        $this->assertFalse($this->storageUtil->isResourceNameValid(''));
+        $this->assertFalse($this->storageUtil->isResourceNameValid('..'));
+        $this->assertFalse($this->storageUtil->isResourceNameValid('.env'));
+        $this->assertFalse($this->storageUtil->isResourceNameValid("image.png\n"));
+        $this->assertFalse($this->storageUtil->isResourceNameValid('../../../.env'));
+        $this->assertFalse($this->storageUtil->isResourceNameValid('..\\..\\.env'));
+    }
+
+    /**
+     * Test get storage resource outside of storage directory
+     *
+     * @return void
+     */
+    public function testGetStorageResourceOutsideOfStorageDirectory(): void
+    {
+        // mock env name
+        $this->appUtilMock->method('getEnvValue')->willReturn('test');
+        $this->storageUtil->prepereStorageDirectories();
+
+        // assert result
+        $this->assertNull($this->storageUtil->getStorageResource('icons', '../../../composer.json'));
+        $this->assertFalse($this->storageUtil->checkIfAssetsExist('icons', '../../../composer.json'));
     }
 }
