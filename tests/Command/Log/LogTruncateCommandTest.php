@@ -9,6 +9,7 @@ use App\Command\Log\LogTruncateCommand;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class LogTruncateCommandTest
@@ -17,6 +18,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\Log
  */
+#[AllowMockObjectsWithoutExpectations]
 class LogTruncateCommandTest extends TestCase
 {
     private CommandTester $commandTester;

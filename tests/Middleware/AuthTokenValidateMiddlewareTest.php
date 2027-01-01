@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use App\Middleware\AuthTokenValidateMiddleware;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AuthTokenValidateMiddlewareTest
@@ -18,6 +19,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuthTokenValidateMiddlewareTest extends TestCase
 {
     private AuthManager & MockObject $authManager;

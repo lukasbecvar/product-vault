@@ -10,6 +10,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\Category\RenameCategoryCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class RenameCategoryCommandTest
@@ -18,6 +19,7 @@ use App\Command\Product\Category\RenameCategoryCommand;
  *
  * @package App\Tests\Command\Product\Category
  */
+#[AllowMockObjectsWithoutExpectations]
 class RenameCategoryCommandTest extends TestCase
 {
     private CommandTester $commandTester;

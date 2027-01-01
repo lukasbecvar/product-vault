@@ -12,6 +12,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\User\UserInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AuthManagerTest
@@ -20,6 +21,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuthManagerTest extends TestCase
 {
     private AuthManager $authManager;

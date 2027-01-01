@@ -21,11 +21,11 @@ class ProductCategory
     #[ORM\GeneratedValue]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'productCategories')]
+    #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'product_categories')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Product $product = null;
 
-    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'productCategories')]
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'product_categories')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Category $category = null;
 

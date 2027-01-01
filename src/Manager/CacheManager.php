@@ -188,7 +188,7 @@ class CacheManager
 
                 // delete found keys
                 if (!empty($keys)) {
-                    $this->redis->del(...$keys);
+                    $this->redis->del($keys);
                 }
             } while ($cursor != 0);
         } catch (Exception $e) {

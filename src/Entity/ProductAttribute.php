@@ -27,11 +27,11 @@ class ProductAttribute
     #[ORM\Column(length: 255)]
     private ?string $type = null;
 
-    #[ORM\ManyToOne(targetEntity: Attribute::class, inversedBy: 'productAttributes')]
+    #[ORM\ManyToOne(targetEntity: Attribute::class, inversedBy: 'product_attributes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Attribute $attribute = null;
 
-    #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'productAttributes')]
+    #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'product_attributes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Product $product = null;
 

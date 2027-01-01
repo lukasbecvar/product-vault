@@ -6,6 +6,7 @@ use App\Util\JsonUtil;
 use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class JsonUtilTest
@@ -14,6 +15,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package Tests\Unit\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class JsonUtilTest extends TestCase
 {
     private JsonUtil $jsonUtil;

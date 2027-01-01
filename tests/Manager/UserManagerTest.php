@@ -13,6 +13,7 @@ use App\Manager\ErrorManager;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -22,6 +23,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserManagerTest extends TestCase
 {
     private UserManager $userManager;
@@ -186,7 +188,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getStatus')->willReturn($status);
 
         // mock repository to return user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // call tested method
@@ -230,7 +232,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // mock entity manager to persist changes
@@ -288,7 +290,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())
+        $this->userRepositoryMock->expects($this->atLeastOnce())
             ->method('find')
             ->with($userId)
             ->willReturn($user);
@@ -332,7 +334,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('setStatus')->with($newStatus);
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($userId)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($userId)
             ->willReturn($user);
 
         // mock entity manager to persist the changes
@@ -362,7 +364,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getStatus')->willReturn('active');
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with(1)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with(1)
             ->willReturn($user);
 
         // call tested method
@@ -388,7 +390,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush
@@ -448,7 +450,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('addRole')->with($role);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush
@@ -483,7 +485,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('removeRole')->with($role);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush

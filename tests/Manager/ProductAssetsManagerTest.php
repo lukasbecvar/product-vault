@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\ProductIconRepository;
 use App\Repository\ProductImageRepository;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class ProductAssetsManagerTest
@@ -23,6 +24,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class ProductAssetsManagerTest extends TestCase
 {
     private LogManager & MockObject $logManager;

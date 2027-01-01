@@ -8,6 +8,7 @@ use App\Manager\CacheManager;
 use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CacheManagerTest
@@ -16,6 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class CacheManagerTest extends TestCase
 {
     private CacheManager $cacheManager;

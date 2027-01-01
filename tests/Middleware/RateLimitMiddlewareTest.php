@@ -10,6 +10,7 @@ use App\Middleware\RateLimitMiddleware;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class RateLimitMiddlewareTest
@@ -18,6 +19,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class RateLimitMiddlewareTest extends TestCase
 {
     private RateLimitMiddleware $middleware;
@@ -53,7 +55,7 @@ class RateLimitMiddlewareTest extends TestCase
     public function testRequestWhenRateLimitDisabled(): void
     {
         // simulate rate limit disabled
-        $this->appUtilMock->method('getEnvValue')->with('RATE_LIMIT_ENABLED')->willReturn('false');
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('RATE_LIMIT_ENABLED')->willReturn('false');
 
         // expect cache manager to not be called
         $this->cacheManagerMock->expects($this->never())->method('getCacheValue');

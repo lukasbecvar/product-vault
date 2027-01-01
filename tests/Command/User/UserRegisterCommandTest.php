@@ -10,6 +10,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class UserRegisterCommandTest
@@ -18,6 +19,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  *
  * @package App\Tests\Command\User
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserRegisterCommandTest extends TestCase
 {
     private CommandTester $commandTester;

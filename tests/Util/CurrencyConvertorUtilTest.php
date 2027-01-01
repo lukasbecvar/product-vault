@@ -9,6 +9,7 @@ use App\Manager\CacheManager;
 use PHPUnit\Framework\TestCase;
 use App\Util\CurrencyConvertorUtil;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CurrencyConvertorUtilTest
@@ -17,6 +18,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class CurrencyConvertorUtilTest extends TestCase
 {
     private MockObject & AppUtil $appUtil;

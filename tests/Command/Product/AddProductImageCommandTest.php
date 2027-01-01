@@ -11,6 +11,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use App\Command\Product\AddProductImageCommand;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AddProductImageCommandTest
@@ -19,6 +20,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\Product
  */
+#[AllowMockObjectsWithoutExpectations]
 class AddProductImageCommandTest extends TestCase
 {
     private CommandTester $commandTester;

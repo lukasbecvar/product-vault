@@ -12,6 +12,7 @@ use App\Repository\AttributeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AttributeManagerTest
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  *
  * @package App\Test\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class AttributeManagerTest extends TestCase
 {
     private AttributeManager $attributeManager;
@@ -56,7 +58,7 @@ class AttributeManagerTest extends TestCase
     public function testCheckIfAttributeNameAlreadyExists(): void
     {
         // simulate attribute exists
-        $this->attributeRepository->method('findOneBy')
+        $this->attributeRepository->expects($this->atLeastOnce())->method('findOneBy')
             ->with(['name' => 'Existing Attribute'])->willReturn(new Attribute());
 
         // call tested method
@@ -76,7 +78,7 @@ class AttributeManagerTest extends TestCase
         // mock attribute
         $attribute = new Attribute();
         $attribute->setName('Attribute 1');
-        $this->attributeRepository->method('find')->with(1)->willReturn($attribute);
+        $this->attributeRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($attribute);
 
         // call tested method
         $result = $this->attributeManager->getAttributeById(1);
@@ -95,7 +97,7 @@ class AttributeManagerTest extends TestCase
         // mock attribute
         $attribute = new Attribute();
         $attribute->setName('Attribute 1');
-        $this->attributeRepository->method('findOneBy')
+        $this->attributeRepository->expects($this->atLeastOnce())->method('findOneBy')
             ->with(['name' => 'Attribute 1'])->willReturn($attribute);
 
         // call tested method
@@ -127,7 +129,7 @@ class AttributeManagerTest extends TestCase
     public function testCreateAttribute(): void
     {
         // simulate attribute not exists
-        $this->attributeRepository->method('findOneBy')->with(['name' => 'New Attribute'])
+        $this->attributeRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'New Attribute'])
             ->willReturn(null);
 
         // expect entity persist and flush
@@ -154,7 +156,7 @@ class AttributeManagerTest extends TestCase
     public function testCreateAttributeAlreadyExists(): void
     {
         // simulate attribute exists
-        $this->attributeRepository->method('findOneBy')->with(['name' => 'Existing Attribute'])
+        $this->attributeRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'Existing Attribute'])
             ->willReturn(new Attribute());
 
         // expect error handler call
@@ -177,10 +179,10 @@ class AttributeManagerTest extends TestCase
         // mock attribute
         $attribute = new Attribute();
         $attribute->setName('Old Name');
-        $this->attributeRepository->method('find')->with(1)->willReturn($attribute);
+        $this->attributeRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($attribute);
 
         // simulate attribute new name not exists
-        $this->attributeRepository->method('findOneBy')->with(['name' => 'New Name'])->willReturn(null);
+        $this->attributeRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'New Name'])->willReturn(null);
 
         // expect entity flush
         $this->entityManager->expects($this->once())->method('flush');
@@ -206,7 +208,7 @@ class AttributeManagerTest extends TestCase
         // mock attribute
         $attribute = new Attribute();
         $attribute->setName('Attribute to Delete');
-        $this->attributeRepository->method('find')->with(1)->willReturn($attribute);
+        $this->attributeRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($attribute);
 
         // expect entity remove and flush
         $this->entityManager->expects($this->once())->method('remove')->with($attribute);

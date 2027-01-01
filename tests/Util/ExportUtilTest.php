@@ -8,6 +8,7 @@ use App\Util\ExportUtil;
 use PHPUnit\Framework\TestCase;
 use App\Repository\ProductRepository;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class ExportUtilTest
@@ -16,6 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package Tests\Unit\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExportUtilTest extends TestCase
 {
     private ExportUtil $exportUtil;
