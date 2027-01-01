@@ -8,6 +8,7 @@ use App\Util\VisitorInfoUtil;
 use PHPUnit\Framework\TestCase;
 use App\Middleware\SecurityCheckMiddleware;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class SecurityCheckMiddlewareTest
@@ -16,6 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecurityCheckMiddlewareTest extends TestCase
 {
     private AppUtil & MockObject $appUtilMock;

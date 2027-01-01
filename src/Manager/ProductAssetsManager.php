@@ -129,7 +129,7 @@ class ProductAssetsManager
     {
         // check if product already has icon (update icon)
         if ($product->getIcon() !== null) {
-            $this->updateProductIcon($iconPath, $product);
+            $this->updateProductIcon($iconPath, $product, $iconExtension);
             return;
         }
 
@@ -172,6 +172,9 @@ class ProductAssetsManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $product->setIcon($icon);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');
@@ -428,6 +431,9 @@ class ProductAssetsManager
             );
         }
 
+        // update product relation
+        $product->addImage($image);
+
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_' . $product->getId() . '_currency_');
         $this->cacheManager->invalidateAllKeysStartsWith('product_list_search_');
@@ -485,6 +491,9 @@ class ProductAssetsManager
                 exceptionMessage: $e->getMessage()
             );
         }
+
+        // update product relation
+        $image->getProduct()?->removeImage($image);
 
         // invalidate cache data
         $this->cacheManager->invalidateAllKeysStartsWith('product_');

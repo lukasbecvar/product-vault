@@ -10,6 +10,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use App\Command\Product\DeleteProductCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class DeleteProductCommandTest
@@ -18,6 +19,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\Product
  */
+#[AllowMockObjectsWithoutExpectations]
 class DeleteProductCommandTest extends TestCase
 {
     private CommandTester $commandTester;

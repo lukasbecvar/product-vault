@@ -10,6 +10,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\Attribute\RenameAttributeCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class RenameAttributeCommandTest
@@ -18,6 +19,7 @@ use App\Command\Product\Attribute\RenameAttributeCommand;
  *
  * @package App\Tests\Command\Product\Attribute
  */
+#[AllowMockObjectsWithoutExpectations]
 class RenameAttributeCommandTest extends TestCase
 {
     private CommandTester $commandTester;

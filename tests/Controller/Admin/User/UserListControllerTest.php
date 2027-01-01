@@ -46,7 +46,9 @@ class UserListControllerTest extends CustomTestCase
      */
     public function testGetUsersListWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('GET', '/api/admin/user/list');
+        $this->client->request('GET', '/api/admin/user/list', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);

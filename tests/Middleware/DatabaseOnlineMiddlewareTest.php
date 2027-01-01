@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use App\Middleware\DatabaseOnlineMiddleware;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class DatabaseOnlineMiddlewareTest
@@ -18,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class DatabaseOnlineMiddlewareTest extends TestCase
 {
     private DatabaseOnlineMiddleware $middleware;

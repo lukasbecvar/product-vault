@@ -13,6 +13,7 @@ use App\Middleware\UserStatusCheckMiddleware;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class UserStatusCheckMiddlewareTest
@@ -21,6 +22,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserStatusCheckMiddlewareTest extends TestCase
 {
     private Security & MockObject $security;

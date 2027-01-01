@@ -46,7 +46,9 @@ class ProductEditControllerTest extends CustomTestCase
      */
     public function testUpdateProductDataWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/product/update');
+        $this->client->request('PATCH', '/api/admin/product/update', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
@@ -242,7 +244,9 @@ class ProductEditControllerTest extends CustomTestCase
      */
     public function testUpdateProductActivityWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/product/update/activity');
+        $this->client->request('PATCH', '/api/admin/product/update/activity', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
@@ -414,7 +418,9 @@ class ProductEditControllerTest extends CustomTestCase
      */
     public function testUpdateProductCategoriesWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/product/update/categories');
+        $this->client->request('PATCH', '/api/admin/product/update/categories', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
@@ -610,7 +616,9 @@ class ProductEditControllerTest extends CustomTestCase
      */
     public function testUpdateProductAttributeWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/product/update/attribute');
+        $this->client->request('PATCH', '/api/admin/product/update/attribute', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);

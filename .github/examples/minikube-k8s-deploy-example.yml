@@ -48,6 +48,20 @@ spec:
       storage: 5Gi
 ---
 
+# Prepare persistent JWT keys storage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jwt-pvc
+  namespace: product-vault
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Mi
+---
+
 # Mysql service configutation
 apiVersion: v1
 kind: Service
@@ -79,7 +93,7 @@ spec:
       restartPolicy: Always # restart website pod automatically
       containers:
         - name: mysql
-          image: mysql:latest # specify mysql docker image
+          image: mysql:8.0.43 # specify mysql docker image
           ports:
             - containerPort: 3306 # export container port
           env: # mysql environment variables
@@ -175,7 +189,7 @@ spec:
       initContainers: # run database initialization container (migrate database on container start)
         - name: init-db
           image: ghcr.io/lukasbecvar/product-vault:latest # product-vault docker image
-          command: ["sh", "-c", "php bin/console doctrine:database:create --if-not-exists && php bin/console doctrine:migrations:migrate --no-interaction"]  # Command to initialize the database
+          command: ["sh", "-c", "php bin/console doctrine:database:create --if-not-exists && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console lexik:jwt:generate-keypair --skip-if-exists && chown -R www-data:www-data storage config/jwt"] # Command to initialize the database and JWT keys
           env: # db init env
             - name: APP_ENV
               value: "prod"
@@ -196,6 +210,8 @@ spec:
                   key: REDIS_PASSWORD
             - name: DATABASE_DRIVER
               value: "pdo_mysql"
+            - name: DATABASE_VERSION
+              value: "8.0.43"
             - name: DATABASE_HOST
               value: "mysql"
             - name: DATABASE_PORT
@@ -209,6 +225,19 @@ spec:
                 secretKeyRef:
                   name: product-vault-secrets
                   key: MYSQL_PASSWORD
+            - name: JWT_TOKEN_TTL
+              value: "2629536"
+            - name: JWT_SECRET_KEY
+              value: "%kernel.project_dir%/config/jwt/private.pem"
+            - name: JWT_PUBLIC_KEY
+              value: "%kernel.project_dir%/config/jwt/public.pem"
+            - name: JWT_PASSPHRASE
+              value: "f82fdd5f4644df4ba8fe9d600c5026abc7d7e97cb4413607073d9fc03aa85ba4"
+          volumeMounts:
+            - mountPath: /var/www/config/jwt
+              name: jwt-volume
+            - mountPath: /var/www/storage
+              name: storage-volume
       containers:
         - name: website
           image: ghcr.io/lukasbecvar/product-vault:latest # product-vault docker image
@@ -216,7 +245,7 @@ spec:
             - containerPort: 80 # export container port
           env: # website env variables
             - name: APP_ENV
-              value: "dev"
+              value: "prod"
             - name: APP_SECRET
               value: "369af56dccfce490cb9325e8b4b59a90"
             - name: API_TOKEN
@@ -247,6 +276,12 @@ spec:
               value: "43200"
             - name: EXCHANGE_DATA_CACHE_TTL
               value: "86400"
+            - name: RATE_LIMIT_ENABLED
+              value: "true"
+            - name: RATE_LIMIT_INTERVAL
+              value: "60"
+            - name: RATE_LIMIT_LIMIT
+              value: "100"
             - name: REDIS_SCHEME
               value: "redis"
             - name: REDIS_HOST
@@ -272,6 +307,8 @@ spec:
               value: "password"
             - name: DATABASE_DRIVER
               value: "pdo_mysql"
+            - name: DATABASE_VERSION
+              value: "8.0.43"
             - name: DATABASE_HOST
               value: "mysql"
             - name: DATABASE_PORT
@@ -296,7 +333,12 @@ spec:
           volumeMounts:
           - mountPath: /var/www/storage
             name: storage-volume
+          - mountPath: /var/www/config/jwt
+            name: jwt-volume
       volumes:
+      - name: jwt-volume
+        persistentVolumeClaim:
+          claimName: jwt-pvc
       - name: storage-volume
         persistentVolumeClaim:
           claimName: storage-pvc

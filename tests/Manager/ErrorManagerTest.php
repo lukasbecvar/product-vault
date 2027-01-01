@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class ErrorManagerTest
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class ErrorManagerTest extends TestCase
 {
     private ErrorManager $errorManager;

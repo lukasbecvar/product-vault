@@ -13,6 +13,7 @@ use App\Event\Subscriber\LoginEventSubscriber;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Core\Event\AuthenticationSuccessEvent;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 /**
@@ -22,6 +23,7 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
  *
  * @package App\Tests\Event\Subscriber
  */
+#[AllowMockObjectsWithoutExpectations]
 class LoginEventSubscriberTest extends TestCase
 {
     private LogManager & MockObject $logManager;

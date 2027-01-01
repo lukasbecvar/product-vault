@@ -10,6 +10,7 @@ use App\Repository\AttributeRepository;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class DatabaseCleanCommandTest
@@ -18,6 +19,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command
  */
+#[AllowMockObjectsWithoutExpectations]
 class DatabaseCleanCommandTest extends TestCase
 {
     private CommandTester $commandTester;

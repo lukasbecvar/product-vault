@@ -7,6 +7,7 @@ use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Mailer\MailerInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class EmailManagerTest
@@ -15,6 +16,7 @@ use Symfony\Component\Mailer\MailerInterface;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmailManagerTest extends TestCase
 {
     private EmailManager $emailManager;

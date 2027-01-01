@@ -10,6 +10,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\Attribute\DeleteAttributeCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class DeleteAttributeCommandTest
@@ -18,6 +19,7 @@ use App\Command\Product\Attribute\DeleteAttributeCommand;
  *
  * @package App\Tests\Command\Product\Attribute
  */
+#[AllowMockObjectsWithoutExpectations]
 class DeleteAttributeCommandTest extends TestCase
 {
     private CommandTester $commandTester;

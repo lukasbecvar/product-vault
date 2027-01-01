@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use App\Manager\DatabaseManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Response;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class DatabaseManagerTest
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class DatabaseManagerTest extends TestCase
 {
     private DatabaseManager $databaseManager;

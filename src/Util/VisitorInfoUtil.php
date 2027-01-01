@@ -2,6 +2,8 @@
 
 namespace App\Util;
 
+use Symfony\Component\HttpFoundation\RequestStack;
+
 /**
  * Class VisitorInfoUtil
  *
@@ -11,10 +13,12 @@ namespace App\Util;
  */
 class VisitorInfoUtil
 {
+    private RequestStack $requestStack;
     private SecurityUtil $securityUtil;
 
-    public function __construct(SecurityUtil $securityUtil)
+    public function __construct(RequestStack $requestStack, SecurityUtil $securityUtil)
     {
+        $this->requestStack = $requestStack;
         $this->securityUtil = $securityUtil;
     }
 
@@ -25,22 +29,8 @@ class VisitorInfoUtil
      */
     public function getIP(): ?string
     {
-        $ipAddress = null;
-
-        // check client IP
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ipAddress = $_SERVER['HTTP_CLIENT_IP'];
-        }
-
-        // check forwarded IP (get IP from cloudflare visitors)
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR']) && $ipAddress == null) {
-            $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? 'Unknown';
-        }
-
-        // get ip address from remote addr
-        if ($ipAddress == null) {
-            $ipAddress = $_SERVER['REMOTE_ADDR'];
-        }
+        // get client ip (forwarded headers are accepted only from trusted proxies)
+        $ipAddress = $this->requestStack->getCurrentRequest()?->getClientIp();
 
         // escape ip address
         if ($ipAddress !== null) {

@@ -10,6 +10,7 @@ use App\Middleware\EscapeRequestDataMiddleware;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class EscapeRequestDataMiddlewareTest
@@ -18,6 +19,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class EscapeRequestDataMiddlewareTest extends TestCase
 {
     private RequestStack $requestStack;

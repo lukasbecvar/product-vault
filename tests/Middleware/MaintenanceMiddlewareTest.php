@@ -7,6 +7,7 @@ use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use App\Middleware\MaintenanceMiddleware;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class MaintenanceMiddlewareTest
@@ -15,6 +16,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Middleware
  */
+#[AllowMockObjectsWithoutExpectations]
 class MaintenanceMiddlewareTest extends TestCase
 {
     private MaintenanceMiddleware $middleware;

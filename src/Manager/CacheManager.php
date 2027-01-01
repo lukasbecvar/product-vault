@@ -188,12 +188,40 @@ class CacheManager
 
                 // delete found keys
                 if (!empty($keys)) {
-                    $this->redis->del(...$keys);
+                    $this->redis->del($keys);
                 }
             } while ($cursor != 0);
         } catch (Exception $e) {
             $this->errorManager->handleError(
                 message: 'Error to invalidate cache keys',
+                code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR,
+                exceptionMessage: $e->getMessage()
+            );
+        }
+    }
+
+    /**
+     * Increment value in cache (expiration is set only for new value)
+     *
+     * @param string $key The key under which to increment value
+     * @param int $expirationTTL The expiration time in seconds
+     *
+     * @return int The value after increment
+     */
+    public function incrementCacheValue(string $key, int $expirationTTL): int
+    {
+        try {
+            $value = $this->redis->incr($key);
+
+            // set expiration if key has no expiration
+            if ($this->redis->ttl($key) < 0) {
+                $this->redis->expire($key, $expirationTTL);
+            }
+
+            return $value;
+        } catch (Exception $e) {
+            $this->errorManager->handleError(
+                message: 'Error to increment cache value',
                 code: JsonResponse::HTTP_INTERNAL_SERVER_ERROR,
                 exceptionMessage: $e->getMessage()
             );

@@ -8,6 +8,7 @@ use App\Manager\CacheManager;
 use App\Manager\ErrorManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CacheManagerTest
@@ -16,6 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class CacheManagerTest extends TestCase
 {
     private CacheManager $cacheManager;
@@ -134,11 +136,12 @@ class CacheManagerTest extends TestCase
         ];
 
         // mock scan and del behavior
-        $this->redis->method('__call')->willReturnCallback(function ($name, $arguments) use (&$scanResponses) {
+        $deletedKeys = [];
+        $this->redis->method('__call')->willReturnCallback(function ($name, $arguments) use (&$scanResponses, &$deletedKeys) {
             if ($name === 'scan') {
                 return array_shift($scanResponses);
             } elseif ($name === 'del') {
-                $this->assertEquals(['prefix:key1', 'prefix:key2'], $arguments);
+                $deletedKeys = $arguments[0];
                 return null;
             }
             return null;
@@ -146,5 +149,39 @@ class CacheManagerTest extends TestCase
 
         // call tested method
         $this->cacheManager->invalidateAllKeysStartsWith('prefix:');
+
+        // assert result
+        $this->assertEquals(['prefix:key1', 'prefix:key2'], $deletedKeys);
+    }
+
+    /**
+     * Test increment cache value (expiration is set only for key without expiration)
+     *
+     * @return void
+     */
+    public function testIncrementCacheValue(): void
+    {
+        $ttl = -1;
+        $value = 0;
+        $expireCalls = 0;
+
+        // mock redis counter behavior
+        $this->redis->method('__call')->willReturnCallback(function ($name, $arguments) use (&$ttl, &$value, &$expireCalls) {
+            if ($name === 'incr') {
+                return ++$value;
+            } elseif ($name === 'ttl') {
+                return $ttl;
+            } elseif ($name === 'expire') {
+                $ttl = $arguments[1];
+                $expireCalls++;
+            }
+            return 1;
+        });
+
+        // assert result
+        $this->assertSame(1, $this->cacheManager->incrementCacheValue('test_key', 60));
+        $this->assertSame(2, $this->cacheManager->incrementCacheValue('test_key', 60));
+        $this->assertSame(1, $expireCalls);
+        $this->assertSame(60, $ttl);
     }
 }

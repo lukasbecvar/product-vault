@@ -40,7 +40,8 @@ class ProductExportController extends AbstractController
     public function getProductExportJson(): StreamedResponse
     {
         try {
-            return $this->exportUtil->exportToJson();
+            // export inactive products only for admin
+            return $this->exportUtil->exportToJson(onlyActive: !$this->isGranted('ROLE_ADMIN'));
         } catch (Exception $e) {
             return $this->errorManager->handleError(
                 message: 'Export to export data',
@@ -61,7 +62,8 @@ class ProductExportController extends AbstractController
     public function getProductExportXls(): StreamedResponse
     {
         try {
-            return $this->exportUtil->exportToXls();
+            // export inactive products only for admin
+            return $this->exportUtil->exportToXls(onlyActive: !$this->isGranted('ROLE_ADMIN'));
         } catch (Exception $e) {
             return $this->errorManager->handleError(
                 message: 'Export to export data',
@@ -82,7 +84,8 @@ class ProductExportController extends AbstractController
     public function getProductExportXml(): StreamedResponse
     {
         try {
-            return $this->exportUtil->exportToXml();
+            // export inactive products only for admin
+            return $this->exportUtil->exportToXml(onlyActive: !$this->isGranted('ROLE_ADMIN'));
         } catch (Exception $e) {
             return $this->errorManager->handleError(
                 message: 'Export to export data',

@@ -9,6 +9,7 @@ use App\Command\User\UserUpdateRoleCommand;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class UserUpdateRoleCommandTest
@@ -17,6 +18,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\User
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserUpdateRoleCommandTest extends TestCase
 {
     private CommandTester $commandTester;

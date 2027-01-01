@@ -30,26 +30,34 @@ class ExportUtil
     }
 
     /**
+     * Get products for export
+     *
+     * @param bool $onlyActive Get only active products
+     *
+     * @return array<\App\Entity\Product> The products list
+     */
+    private function getProducts(bool $onlyActive): array
+    {
+        return $onlyActive ? $this->productRepository->findBy(['is_active' => true]) : $this->productRepository->findAll();
+    }
+
+    /**
      * Export products to json file
+     *
+     * @param bool $onlyActive Export only active products
      *
      * @return StreamedResponse Return json file as streamed response
      */
-    public function exportToJson(): StreamedResponse
+    public function exportToJson(bool $onlyActive = false): StreamedResponse
     {
-        $response = new StreamedResponse(function () {
+        $response = new StreamedResponse(function () use ($onlyActive) {
             $data = [];
 
             // get product list
-            $products = $this->productRepository->findAll();
+            $products = $this->getProducts($onlyActive);
 
             foreach ($products as $product) {
                 $categories = $product->getCategoriesRaw();
-                foreach ($categories as $category) {
-                    if ($category === null) {
-                        continue;
-                    }
-                    $categoryCounts[$category] = ($categoryCounts[$category] ?? 0) + 1;
-                }
 
                 // get time values
                 $addedTime = $product->getAddedTime();
@@ -89,9 +97,11 @@ class ExportUtil
     /**
      * Export products to xlsx file
      *
+     * @param bool $onlyActive Export only active products
+     *
      * @return StreamedResponse Return xlsx file as streamed response
      */
-    public function exportToXls(): StreamedResponse
+    public function exportToXls(bool $onlyActive = false): StreamedResponse
     {
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -132,7 +142,7 @@ class ExportUtil
         $sheet->getStyle('A1:J1')->applyFromArray($headerStyle);
 
         // get product list data
-        $products = $this->productRepository->findAll();
+        $products = $this->getProducts($onlyActive);
 
         $row = 2;
         $categoryCounts = [];
@@ -199,15 +209,17 @@ class ExportUtil
     /**
      * Export products to xml file
      *
+     * @param bool $onlyActive Export only active products
+     *
      * @return StreamedResponse Return xml file as streamed response
      */
-    public function exportToXml(): StreamedResponse
+    public function exportToXml(bool $onlyActive = false): StreamedResponse
     {
-        $response = new StreamedResponse(function () {
+        $response = new StreamedResponse(function () use ($onlyActive) {
             $xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><products></products>');
 
             // get product list
-            $products = $this->productRepository->findAll();
+            $products = $this->getProducts($onlyActive);
 
             foreach ($products as $product) {
                 // get product data and validate

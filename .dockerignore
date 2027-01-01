@@ -1,0 +1,28 @@
+# version control
+.git
+.github
+.gitignore
+
+# env config files for development
+.env.dev
+.env.test
+
+# docker services data
+.docker/services
+
+# jwt key
+config/jwt
+
+# symfony temp storage
+var
+
+# resources storage
+storage
+
+# development tools
+tests
+scripts
+phpcs.xml
+phpstan.neon
+phpunit.xml
+docker-compose.yml

@@ -12,6 +12,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class LogReaderCommandTest
@@ -20,6 +21,7 @@ use Symfony\Component\Console\Exception\InvalidArgumentException;
  *
  * @package App\Tests\Command\Log
  */
+#[AllowMockObjectsWithoutExpectations]
 class LogReaderCommandTest extends TestCase
 {
     private CommandTester $commandTester;

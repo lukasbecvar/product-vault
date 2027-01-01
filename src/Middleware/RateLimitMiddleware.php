@@ -46,20 +46,15 @@ class RateLimitMiddleware
         // build key for cache
         $key = 'rate_limit:' . $request->getClientIp();
 
-        // get current value from cache
-        $current = $this->cacheManager->getCacheValue($key);
+        // increment requests count in current interval
+        $current = $this->cacheManager->incrementCacheValue($key, (int) $this->appUtil->getEnvValue('RATE_LIMIT_INTERVAL'));
 
-        if ($current === null) {
-            // set current value to 1 and save to cache (for first request)
-            $this->cacheManager->saveCacheValue($key, '1', (int) $this->appUtil->getEnvValue('RATE_LIMIT_INTERVAL'));
-        } elseif ((int)$current >= (int) $this->appUtil->getEnvValue('RATE_LIMIT_LIMIT')) {
+        // check if limit is exceeded
+        if ($current > (int) $this->appUtil->getEnvValue('RATE_LIMIT_LIMIT')) {
             $this->errorManager->handleError(
-                message: 'To many requests!',
+                message: 'Too many requests!',
                 code: Response::HTTP_TOO_MANY_REQUESTS
             );
-        } else {
-            // increment current value and save to cache
-            $this->cacheManager->saveCacheValue($key, (string)((int)$current + 1), (int) $this->appUtil->getEnvValue('RATE_LIMIT_INTERVAL'));
         }
     }
 }

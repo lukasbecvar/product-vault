@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-use Deprecated;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -207,11 +206,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this->email;
-    }
-
-    #[Deprecated(message: 'eraseCredentials() is deprecated since Symfony 7.3 and maybe will be removed in future')]
-    public function eraseCredentials(): void
-    {
     }
 
     /**

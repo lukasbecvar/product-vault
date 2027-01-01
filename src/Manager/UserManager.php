@@ -22,6 +22,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class UserManager
 {
     private LogManager $logManager;
+    private AuthManager $authManager;
     private EmailManager $emailManager;
     private ErrorManager $errorManager;
     private UserRepository $userRepository;
@@ -31,6 +32,7 @@ class UserManager
 
     public function __construct(
         LogManager $logManager,
+        AuthManager $authManager,
         EmailManager $emailManager,
         ErrorManager $errorManager,
         UserRepository $userRepository,
@@ -39,6 +41,7 @@ class UserManager
         UserPasswordHasherInterface $passwordHasher
     ) {
         $this->logManager = $logManager;
+        $this->authManager = $authManager;
         $this->emailManager = $emailManager;
         $this->errorManager = $errorManager;
         $this->entityManager = $entityManager;
@@ -310,6 +313,19 @@ class UserManager
     }
 
     /**
+     * Check if password is valid for user
+     *
+     * @param User $user The user object
+     * @param string $password The plain text password
+     *
+     * @return bool True if password is valid, false otherwise
+     */
+    public function isUserPasswordValid(User $user, string $password): bool
+    {
+        return $this->passwordHasher->isPasswordValid($user, $password);
+    }
+
+    /**
      * Update user password
      *
      * @param int $id User id to password update
@@ -348,6 +364,9 @@ class UserManager
 
         // get email by user id
         $email = $this->getUserEmailById($id);
+
+        // invalidate all tokens issued before password change
+        $this->authManager->invalidateUserTokens($email);
 
         // log event
         $this->logManager->saveLog(
@@ -572,6 +591,9 @@ class UserManager
 
         // get user email by id
         $email = $this->getUserEmailById($id);
+
+        // invalidate all tokens issued before password change
+        $this->authManager->invalidateUserTokens($email);
 
         // send email to user
         $this->emailManager->sendEmail($email, 'Password reset', [

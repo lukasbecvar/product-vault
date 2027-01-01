@@ -12,6 +12,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\User\UserInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AuthManagerTest
@@ -20,6 +21,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuthManagerTest extends TestCase
 {
     private AuthManager $authManager;
@@ -77,7 +79,7 @@ class AuthManagerTest extends TestCase
 
         // expect save cache value method to be called
         $this->cacheManager->expects($this->once())->method('saveCacheValue')->with(
-            $this->equalTo('blacklisted-token:mocked_token'),
+            $this->equalTo('blacklisted-token:' . hash('sha256', 'mocked_token')),
             $this->equalTo('blacklisted'),
             $this->equalTo(3600)
         );
@@ -95,7 +97,7 @@ class AuthManagerTest extends TestCase
     {
         // mock check is cache value exists method
         $this->cacheManager->expects($this->once())->method('checkIsCacheValueExists')
-            ->with('blacklisted-token:mocked_token')->willReturn(false);
+            ->with('blacklisted-token:' . hash('sha256', 'mocked_token'))->willReturn(false);
 
         // call tested method
         $isBlacklisted = $this->authManager->isTokenBlacklisted('mocked_token');
@@ -113,11 +115,11 @@ class AuthManagerTest extends TestCase
     {
         // mock check is cache value exists
         $this->cacheManager->expects($this->once())->method('checkIsCacheValueExists')
-            ->with('blacklisted-token:mocked_token')->willReturn(true);
+            ->with('blacklisted-token:' . hash('sha256', 'mocked_token'))->willReturn(true);
 
         // expect get cache value method call
         $this->cacheManager->expects($this->once())->method('getCacheValue')
-            ->with('blacklisted-token:mocked_token')->willReturn('blacklisted');
+            ->with('blacklisted-token:' . hash('sha256', 'mocked_token'))->willReturn('blacklisted');
 
         // call tested method
         $isBlacklisted = $this->authManager->isTokenBlacklisted('mocked_token');
@@ -150,5 +152,53 @@ class AuthManagerTest extends TestCase
 
         // call tested method
         $this->authManager->logout('mocked_token', $this->security);
+    }
+
+    /**
+     * Test blacklist key is same for all formats of same token
+     *
+     * @return void
+     */
+    public function testBlacklistKeyIsSameForAllTokenFormats(): void
+    {
+        // get keys used for blacklist check
+        $keys = [];
+        $this->cacheManager->expects($this->exactly(4))->method('checkIsCacheValueExists')
+            ->willReturnCallback(function (string $key) use (&$keys): bool {
+                $keys[] = $key;
+                return false;
+            });
+
+        // call tested method
+        $this->authManager->isTokenBlacklisted('Bearer header.payload.signature');
+        $this->authManager->isTokenBlacklisted('bearer header.payload.signature');
+        $this->authManager->isTokenBlacklisted('BEARER header.payload.signaturf');
+        $this->authManager->isTokenBlacklisted('header.payload.signature');
+
+        // assert result
+        $this->assertCount(1, array_unique($keys));
+    }
+
+    /**
+     * Test check if token was issued before user tokens invalidation
+     *
+     * @return void
+     */
+    public function testIsTokenInvalidated(): void
+    {
+        // mock invalidation time
+        $this->cacheManager->method('getCacheValue')->willReturnCallback(
+            fn(string $key) => $key === 'tokens-invalid-before:test@test.test' ? '1000' : null
+        );
+
+        // build testing token
+        $buildToken = fn(string $username, int $issuedAt) => 'Bearer header.'
+            . base64_encode(json_encode(['username' => $username, 'iat' => $issuedAt]) ?: '') . '.signature';
+
+        // assert result
+        $this->assertTrue($this->authManager->isTokenInvalidated($buildToken('test@test.test', 999)));
+        $this->assertFalse($this->authManager->isTokenInvalidated($buildToken('test@test.test', 1000)));
+        $this->assertFalse($this->authManager->isTokenInvalidated($buildToken('other@test.test', 999)));
+        $this->assertFalse($this->authManager->isTokenInvalidated('invalid-token'));
     }
 }

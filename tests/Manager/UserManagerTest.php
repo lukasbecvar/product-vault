@@ -6,6 +6,7 @@ use DateTime;
 use App\Entity\User;
 use Monolog\Test\TestCase;
 use App\Manager\LogManager;
+use App\Manager\AuthManager;
 use App\Manager\UserManager;
 use App\Util\VisitorInfoUtil;
 use App\Manager\EmailManager;
@@ -13,6 +14,7 @@ use App\Manager\ErrorManager;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -22,10 +24,12 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  *
  * @package App\Tests\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserManagerTest extends TestCase
 {
     private UserManager $userManager;
     private LogManager & MockObject $logManagerMock;
+    private AuthManager & MockObject $authManagerMock;
     private EmailManager & MockObject $emailManagerMock;
     private ErrorManager & MockObject $errorManagerMock;
     private UserRepository & MockObject $userRepositoryMock;
@@ -37,6 +41,7 @@ class UserManagerTest extends TestCase
     {
         // mock dependencies
         $this->logManagerMock = $this->createMock(LogManager::class);
+        $this->authManagerMock = $this->createMock(AuthManager::class);
         $this->emailManagerMock = $this->createMock(EmailManager::class);
         $this->errorManagerMock = $this->createMock(ErrorManager::class);
         $this->userRepositoryMock = $this->createMock(UserRepository::class);
@@ -47,6 +52,7 @@ class UserManagerTest extends TestCase
         // create user manager instance
         $this->userManager = new UserManager(
             $this->logManagerMock,
+            $this->authManagerMock,
             $this->emailManagerMock,
             $this->errorManagerMock,
             $this->userRepositoryMock,
@@ -186,7 +192,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getStatus')->willReturn($status);
 
         // mock repository to return user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // call tested method
@@ -230,12 +236,15 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // mock entity manager to persist changes
         $this->entityManagerMock->expects($this->once())
             ->method('flush');
+
+        // expect user tokens invalidation
+        $this->authManagerMock->expects($this->once())->method('invalidateUserTokens');
 
         // expect save log call
         $this->logManagerMock->expects($this->once())->method('saveLog')->with(
@@ -288,7 +297,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())
+        $this->userRepositoryMock->expects($this->atLeastOnce())
             ->method('find')
             ->with($userId)
             ->willReturn($user);
@@ -332,7 +341,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('setStatus')->with($newStatus);
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($userId)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($userId)
             ->willReturn($user);
 
         // mock entity manager to persist the changes
@@ -362,7 +371,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getStatus')->willReturn('active');
 
         // mock repository to return the user
-        $this->userRepositoryMock->expects($this->any())->method('find')->with(1)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with(1)
             ->willReturn($user);
 
         // call tested method
@@ -388,11 +397,14 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('getEmail')->willReturn($email);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush
         $this->entityManagerMock->expects($this->once())->method('flush');
+
+        // expect user tokens invalidation
+        $this->authManagerMock->expects($this->once())->method('invalidateUserTokens');
 
         // expect save log call
         $this->logManagerMock->expects($this->once())->method('saveLog')->with(
@@ -448,7 +460,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('addRole')->with($role);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush
@@ -483,7 +495,7 @@ class UserManagerTest extends TestCase
         $user->expects($this->once())->method('removeRole')->with($role);
 
         // mock repository to return the user twice
-        $this->userRepositoryMock->expects($this->any())->method('find')->with($id)
+        $this->userRepositoryMock->expects($this->atLeastOnce())->method('find')->with($id)
             ->willReturn($user);
 
         // expect entity manager to persist and flush

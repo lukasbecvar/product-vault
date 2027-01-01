@@ -9,6 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\Attribute\CreateAttributeCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CreateAttributeCommandTest
@@ -17,6 +18,7 @@ use App\Command\Product\Attribute\CreateAttributeCommand;
  *
  * @package App\Tests\Command\Product\Attribute
  */
+#[AllowMockObjectsWithoutExpectations]
 class CreateAttributeCommandTest extends TestCase
 {
     private CommandTester $commandTester;

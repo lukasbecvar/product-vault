@@ -2,6 +2,7 @@
 
 namespace App\Middleware;
 
+use App\Entity\User;
 use App\Manager\AuthManager;
 use App\Manager\UserManager;
 use App\Manager\ErrorManager;
@@ -53,6 +54,11 @@ class UserStatusCheckMiddleware
         if (!empty($token)) {
             /** @var \App\Entity\User $user */
             $user = $this->security->getUser();
+
+            // skip check if user is not authenticated (request without valid jwt token)
+            if (!$user instanceof User) {
+                return;
+            }
 
             // get user id
             $userId = $user->getId();

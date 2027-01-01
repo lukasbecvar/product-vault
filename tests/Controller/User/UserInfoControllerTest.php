@@ -46,7 +46,9 @@ class UserInfoControllerTest extends CustomTestCase
      */
     public function testUserInfoWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('GET', '/api/user/info');
+        $this->client->request('GET', '/api/user/info', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);

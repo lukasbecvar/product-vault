@@ -9,6 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\Category\CreateCategoryCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CreateCategoryCommandTest
@@ -17,6 +18,7 @@ use App\Command\Product\Category\CreateCategoryCommand;
  *
  * @package App\Tests\Command\Product\Category
  */
+#[AllowMockObjectsWithoutExpectations]
 class CreateCategoryCommandTest extends TestCase
 {
     private CommandTester $commandTester;

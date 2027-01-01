@@ -12,6 +12,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use App\Command\Product\UpdateProductCategoryCommand;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class UpdateProductCategoryCommandTest
@@ -20,6 +21,7 @@ use App\Command\Product\UpdateProductCategoryCommand;
  *
  * @package App\Tests\Command\Product
  */
+#[AllowMockObjectsWithoutExpectations]
 class UpdateProductCategoryCommandTest extends TestCase
 {
     private CommandTester $commandTester;

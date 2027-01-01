@@ -1,3 +1,7 @@
+parameters:
+    # default value for deployments without reverse proxy
+    env(TRUSTED_PROXIES): ''
+
 services:
     _defaults:
         autowire: true      # automatically injects dependencies
@@ -26,36 +30,38 @@ services:
             - { name: 'kernel.event_subscriber' }
 
     # request middlewares
+    # (symfony firewall runs with priority 8, login response is returned directly from firewall,
+    # middlewares that must protect login endpoint need to have higher priority)
     # --------------------------------------------------------------------------------- #
     # rate limiter middleware
     App\Middleware\RateLimitMiddleware:
         tags:
-            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 8 }
+            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 15 }
 
     # escape request data (for security)
     App\Middleware\EscapeRequestDataMiddleware:
         tags:
-            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 7 }
+            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 14 }
 
     # check if database is online
     App\Middleware\DatabaseOnlineMiddleware:
         tags:
-            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 6 }
+            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 13 }
 
     # handle maintenance mode
     App\Middleware\MaintenanceMiddleware:
         tags:
-            - { name: kernel.event_listener, event: kernel.request, priority: 5 }
+            - { name: kernel.event_listener, event: kernel.request, priority: 12 }
 
     # check security rules
     App\Middleware\SecurityCheckMiddleware:
         tags:
-            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 4 }
+            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 11 }
 
     # validate access token
     App\Middleware\AccessTokenValidateMiddleware:
         tags:
-            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 3 }
+            - { name: 'kernel.event_listener', event: 'kernel.request', priority: 10 }
 
     # validate auth token and check if token is blacklisted
     App\Middleware\AuthTokenValidateMiddleware:

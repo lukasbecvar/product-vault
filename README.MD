@@ -51,6 +51,7 @@ The application is primarily designed as a REST API but also includes console co
 | `API_TOKEN` | API access token for authentication | `1234` |
 | `APP_VERSION` | App version identifier | `1.0` |
 | `TRUSTED_HOSTS` | Trusted domain names | `^.*$` |
+| `TRUSTED_PROXIES` | Trusted reverse proxies (comma separated IP addresses or ranges, required for correct client IP and SSL detection behind proxy) | `10.0.0.0/8` |
 | `ALLOWED_IP_ADDRESSES` | Allowed ip addresses (use % for all IP addresses) | `%` |
 | `SSL_ONLY` | Enable only SSL traffic (true/false) | `false` |
 | `MAINTENANCE_MODE` | Enable maintenance mode (true/false) | `false` |
@@ -61,6 +62,9 @@ The application is primarily designed as a REST API but also includes console co
 | `EXCHANGE_RATE_API_ENDPOINT` | Currency converter API config | `https://open.er-api.com/v6/latest` |
 | `CACHE_PRODUCT_DATA` | Enable caching for product data | `true` |
 | `PRODUCT_CACHE_TTL` | Cache expiration for product data | `43200` (12 hours) |
+| `RATE_LIMIT_ENABLED` | Enable rate limit (true/false) | `false` |
+| `RATE_LIMIT_INTERVAL` | Rate limit interval (in seconds) | `60` |
+| `RATE_LIMIT_LIMIT` | Maximum requests count per interval for one IP address | `100` |
 | `EXCHANGE_DATA_CACHE_TTL` | Currency convertor API config | `86400` (1 day cache expiration) |
 | `DATABASE_DRIVER` | Database driver | `pdo_mysql` |
 | `DATABASE_VERSION` | Database version | `8.0.43` |

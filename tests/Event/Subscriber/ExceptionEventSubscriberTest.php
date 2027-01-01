@@ -15,6 +15,7 @@ use App\Event\Subscriber\ExceptionEventSubscriber;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class ExceptionEventSubscriberTest
@@ -23,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * @package App\Tests\Event\Subscriber
  */
+#[AllowMockObjectsWithoutExpectations]
 class ExceptionEventSubscriberTest extends TestCase
 {
     private AppUtil & MockObject $appUtilMock;
@@ -68,7 +70,7 @@ class ExceptionEventSubscriberTest extends TestCase
     public function testHttpExceptionExcludedFromLogging(): void
     {
         // mock excluded http codes
-        $this->appUtilMock->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
             'monolog' => [
                 'handlers' => [
                     'filtered' => [
@@ -96,7 +98,7 @@ class ExceptionEventSubscriberTest extends TestCase
     public function testHttpExceptionLogged(): void
     {
         // mock excluded http codes
-        $this->appUtilMock->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
             'monolog' => [
                 'handlers' => [
                     'filtered' => [
@@ -126,7 +128,7 @@ class ExceptionEventSubscriberTest extends TestCase
     public function testNonHttpExceptionLogged(): void
     {
         // mock excluded http codes
-        $this->appUtilMock->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getYamlConfig')->with('packages/monolog.yaml')->willReturn([
             'monolog' => [
                 'handlers' => [
                     'filtered' => [

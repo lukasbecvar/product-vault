@@ -8,6 +8,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class AppUtilTest
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * @package App\Tests\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class AppUtilTest extends TestCase
 {
     private AppUtil $appUtil;
@@ -200,16 +202,21 @@ class AppUtilTest extends TestCase
      */
     public function testIsSsl(): void
     {
-        $_SERVER['HTTPS'] = 1;
-        $this->assertTrue($this->appUtil->isSsl());
+        // test without request
+        $requestStack = new RequestStack();
+        $appUtil = new AppUtil($requestStack, $this->kernelInterface);
+        $this->assertFalse($appUtil->isSsl());
 
-        $_SERVER['HTTPS'] = 'on';
-        $this->assertTrue($this->appUtil->isSsl());
+        // test http request
+        $requestStack->push(Request::create('http://localhost/'));
+        $this->assertFalse($appUtil->isSsl());
 
-        $_SERVER['HTTPS'] = 0;
-        $this->assertFalse($this->appUtil->isSsl());
+        // test forwarded protocol is ignored without trusted proxy
+        $requestStack->push(Request::create('http://localhost/', server: ['HTTP_X_FORWARDED_PROTO' => 'https']));
+        $this->assertFalse($appUtil->isSsl());
 
-        unset($_SERVER['HTTPS']);
-        $this->assertFalse($this->appUtil->isSsl());
+        // test https request
+        $requestStack->push(Request::create('https://localhost/'));
+        $this->assertTrue($appUtil->isSsl());
     }
 }

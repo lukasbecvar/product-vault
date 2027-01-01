@@ -11,6 +11,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CreateProductCommandTest
@@ -19,6 +20,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  *
  * @package App\Tests\Command\Product
  */
+#[AllowMockObjectsWithoutExpectations]
 class CreateProductCommandTest extends TestCase
 {
     private CommandTester $commandTester;

@@ -9,6 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use App\Command\User\UserPasswordResetCommand;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class UserPasswordResetCommandTest
@@ -17,6 +18,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\User
  */
+#[AllowMockObjectsWithoutExpectations]
 class UserPasswordResetCommandTest extends TestCase
 {
     private CommandTester $commandTester;

@@ -113,31 +113,37 @@ class ProductGetController extends AbstractController
         // get product data from cache storage
         $cachedProductData = $this->cacheManager->getCacheValue($cacheKey);
 
-        // check if product data is cached and return it
+        // get product data from database if not cached
         if ($cachedProductData !== null) {
-            return $this->json([
-                'statusf' => 'success',
-                'data' => unserialize($cachedProductData)
-            ], JsonResponse::HTTP_OK);
+            /** @var array<mixed> $data */
+            $data = unserialize($cachedProductData);
+        } else {
+            // get product by id
+            $product = $this->productManager->getProductById($productId);
+
+            // check if product exists
+            if ($product == null) {
+                return $this->json([
+                    'status' => 'error',
+                    'message' => 'Product id: ' . $productId . ' not found.'
+                ], JsonResponse::HTTP_NOT_FOUND);
+            }
+
+            // format product data
+            $data = $this->productManager->formatProductData($product, $requestedCurrency);
+
+            // save product data to cache storage
+            $productCacheTTL = (int) $this->appUtil->getEnvValue('PRODUCT_CACHE_TTL');
+            $this->cacheManager->saveCacheValue($cacheKey, serialize($data), $productCacheTTL);
         }
 
-        // get product by id
-        $product = $this->productManager->getProductById($productId);
-
-        // check if product exists
-        if ($product == null) {
+        // check if product is visible for user (inactive products are visible only for admin)
+        if (!$data['active'] && !$this->isGranted('ROLE_ADMIN')) {
             return $this->json([
                 'status' => 'error',
                 'message' => 'Product id: ' . $productId . ' not found.'
             ], JsonResponse::HTTP_NOT_FOUND);
         }
-
-        // format product data
-        $data = $this->productManager->formatProductData($product, $requestedCurrency);
-
-        // save product data to cache storage
-        $productCacheTTL = (int) $this->appUtil->getEnvValue('PRODUCT_CACHE_TTL');
-        $this->cacheManager->saveCacheValue($cacheKey, serialize($data), $productCacheTTL);
 
         // return product data
         return $this->json([
@@ -296,11 +302,34 @@ class ProductGetController extends AbstractController
         $sort = $content['sort'] ?? null;
         $currency = $content['currency'] ?? null;
 
+        // check if filter parameters are valid
+        if (
+            !is_string($search ?? '') || !is_string($sort ?? '') || !is_string($currency ?? '')
+            || !in_array($sort ?? '', ['', 'name', 'price', 'added_time'], true)
+            || !is_array($attributes) || !is_array($categories)
+            || array_filter([...$attributes, ...$categories], fn($value) => !is_scalar($value)) !== []
+        ) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Invalid filter parameters.'
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        // check if pagination parameters are valid
+        $page = filter_var($page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $limit = filter_var($limit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($page === false || $limit === false) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Parameters page and limit must be positive integers.'
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         // get ttl for product cache
         $productCacheTTL = (int) $this->appUtil->getEnvValue('PRODUCT_CACHE_TTL');
 
         // cache key for list filter
-        $cacheKey = 'product_list_search_' . $search . '_attributes_' . implode('_', $attributes) . '_categories_' . implode('_', $categories) . '_page_' . $page . '_limit_' . $limit . '_sort_' . $sort . '_currency_' . $currency;
+        $cacheKey = 'product_list_search_' . hash('sha256', serialize([$search, $attributes, $categories, $page, $limit, $sort, $currency]));
         $statsCacheKey = "product_stats";
 
         // get data from cache

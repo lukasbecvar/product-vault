@@ -18,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class LogManagerTest
@@ -26,6 +27,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  *
  * @package App\Test\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class LogManagerTest extends TestCase
 {
     private LogManager $logManager;
@@ -89,7 +91,7 @@ class LogManagerTest extends TestCase
     {
         // mock log manager config
         $this->appUtilMock->method('isDatabaseLoggingEnabled')->willReturn(true);
-        $this->appUtilMock->method('getEnvValue')->with('LOG_LEVEL')->willReturn('2'); // LEVEL_WARNING (2)
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LOG_LEVEL')->willReturn('2'); // LEVEL_WARNING (2)
 
         // expect that persist and flush will not be called
         $this->entityManagerMock->expects($this->never())->method('persist');
@@ -108,7 +110,7 @@ class LogManagerTest extends TestCase
     {
         // mock log manager config
         $this->appUtilMock->method('isDatabaseLoggingEnabled')->willReturn(true);
-        $this->appUtilMock->method('getEnvValue')->with('LOG_LEVEL')->willReturn('4'); // LEVEL_INFO
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LOG_LEVEL')->willReturn('4'); // LEVEL_INFO
 
         // mock escape string method
         $this->securityUtilMock->method('escapeString')->willReturnCallback(function ($string) {
@@ -140,7 +142,7 @@ class LogManagerTest extends TestCase
     {
         // mock log manager config
         $this->appUtilMock->method('isDatabaseLoggingEnabled')->willReturn(true);
-        $this->appUtilMock->method('getEnvValue')->with('LOG_LEVEL')->willReturn('4'); // LEVEL_INFO
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LOG_LEVEL')->willReturn('4'); // LEVEL_INFO
 
         // mock escape string method
         $this->securityUtilMock->method('escapeString')->willReturnCallback(function ($string) {
@@ -173,11 +175,11 @@ class LogManagerTest extends TestCase
     public function testGetLogsByStatus(): void
     {
         // mock pagination limit from env
-        $this->appUtilMock->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
 
         // mock repository to return fake logs
         $fakeLogs = [$this->createMock(Log::class), $this->createMock(Log::class)];
-        $this->logRepositoryMock->method('findByStatus')->with('UNREADED', 1, 10)->willReturn($fakeLogs);
+        $this->logRepositoryMock->expects($this->atLeastOnce())->method('findByStatus')->with('UNREADED', 1, 10)->willReturn($fakeLogs);
 
         // call tested method
         $logs = $this->logManager->getLogsByStatus('UNREADED', 1);
@@ -195,11 +197,11 @@ class LogManagerTest extends TestCase
     public function testGetLogsByUserId(): void
     {
         // mock pagination limit from env
-        $this->appUtilMock->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
 
         // mock repository to return fake logs
         $fakeLogs = [$this->createMock(Log::class)];
-        $this->logRepositoryMock->method('findByUserId')->with(1, 1, 10)->willReturn($fakeLogs);
+        $this->logRepositoryMock->expects($this->atLeastOnce())->method('findByUserId')->with(1, 1, 10)->willReturn($fakeLogs);
 
         // call tested method
         $logs = $this->logManager->getLogsByUserId(1, 1);
@@ -217,11 +219,11 @@ class LogManagerTest extends TestCase
     public function testGetLogsByIpAddress(): void
     {
         // mock pagination limit from env
-        $this->appUtilMock->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('LIMIT_CONTENT_PER_PAGE')->willReturn('10');
 
         // mock repository to return fake logs
         $fakeLogs = [$this->createMock(Log::class)];
-        $this->logRepositoryMock->method('findByIpAddress')->with('127.0.0.1', 1, 10)->willReturn($fakeLogs);
+        $this->logRepositoryMock->expects($this->atLeastOnce())->method('findByIpAddress')->with('127.0.0.1', 1, 10)->willReturn($fakeLogs);
 
         // call tested method
         $logs = $this->logManager->getLogsByIpAddress('127.0.0.1', 1);
@@ -241,7 +243,7 @@ class LogManagerTest extends TestCase
         // mock log repository to return fake log
         $fakeLog = $this->createMock(Log::class);
         $fakeLog->expects($this->once())->method('setStatus')->with('READED');
-        $this->logRepositoryMock->method('find')->with(1)->willReturn($fakeLog);
+        $this->logRepositoryMock->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($fakeLog);
 
         // expect entity manager to flush changes
         $this->entityManagerMock->expects($this->once())->method('flush');
@@ -261,7 +263,7 @@ class LogManagerTest extends TestCase
         $fakeLogs = [$this->createMock(Log::class), $this->createMock(Log::class)];
         $fakeLogs[0]->expects($this->once())->method('setStatus')->with('READED');
         $fakeLogs[1]->expects($this->once())->method('setStatus')->with('READED');
-        $this->logRepositoryMock->method('findBy')->with(['status' => 'UNREADED'])->willReturn($fakeLogs);
+        $this->logRepositoryMock->expects($this->atLeastOnce())->method('findBy')->with(['status' => 'UNREADED'])->willReturn($fakeLogs);
 
         // expect entity manager to flush changes
         $this->entityManagerMock->expects($this->once())->method('flush');
@@ -294,14 +296,14 @@ class LogManagerTest extends TestCase
     public function testTruncateLogsTable(): void
     {
         // mock database name and table name
-        $this->appUtilMock->method('getEnvValue')->with('DATABASE_NAME')->willReturn('test_db');
+        $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('DATABASE_NAME')->willReturn('test_db');
 
         // create a mock for ClassMetadata and set the table name
         $classMetadataMock = $this->createMock(ClassMetadata::class);
         $classMetadataMock->method('getTableName')->willReturn('logs');
 
         // mock getClassMetadata to return the ClassMetadata mock
-        $this->entityManagerMock->method('getClassMetadata')->with(Log::class)->willReturn($classMetadataMock);
+        $this->entityManagerMock->expects($this->atLeastOnce())->method('getClassMetadata')->with(Log::class)->willReturn($classMetadataMock);
 
         // expect database manager to truncate the table
         $this->databaseManagerMock->expects($this->once())->method('tableTruncate')->with('test_db', 'logs');

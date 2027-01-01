@@ -46,7 +46,9 @@ class ProductDeleteControllerTest extends CustomTestCase
      */
     public function testDeleteProductWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('DELETE', '/api/admin/product/delete');
+        $this->client->request('DELETE', '/api/admin/product/delete', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
@@ -64,6 +66,7 @@ class ProductDeleteControllerTest extends CustomTestCase
     public function testDeleteProductWhenAuthTokenIsInvalid(): void
     {
         $this->client->request('DELETE', '/api/admin/product/delete', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
             'CONTENT_TYPE' => 'application/json',
             'HTTP_Authorization' => 'Bearer invalid-token'
         ]);

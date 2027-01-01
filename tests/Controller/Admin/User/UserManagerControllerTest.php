@@ -46,7 +46,9 @@ class UserManagerControllerTest extends CustomTestCase
      */
     public function testUpdateUserRoleWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/user/update/role');
+        $this->client->request('PATCH', '/api/admin/user/update/role', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
@@ -226,7 +228,9 @@ class UserManagerControllerTest extends CustomTestCase
      */
     public function testUpdateUserStatusWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('PATCH', '/api/admin/user/update/status');
+        $this->client->request('PATCH', '/api/admin/user/update/status', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);

@@ -12,6 +12,7 @@ use App\Repository\CategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class CategoryManagerTest
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  *
  * @package App\Test\Manager
  */
+#[AllowMockObjectsWithoutExpectations]
 class CategoryManagerTest extends TestCase
 {
     private CategoryManager $categoryManager;
@@ -56,7 +58,7 @@ class CategoryManagerTest extends TestCase
     public function testCheckIfCategoryNameAlreadyExists(): void
     {
         // simulate category exists
-        $this->categoryRepository->method('findOneBy')
+        $this->categoryRepository->expects($this->atLeastOnce())->method('findOneBy')
             ->with(['name' => 'Existing Category'])->willReturn(new Category());
 
         // call tested method
@@ -76,7 +78,7 @@ class CategoryManagerTest extends TestCase
         // mock category
         $category = new Category();
         $category->setName('Category 1');
-        $this->categoryRepository->method('find')->with(1)->willReturn($category);
+        $this->categoryRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($category);
 
         // call tested method
         $result = $this->categoryManager->getCategoryById(1);
@@ -95,7 +97,7 @@ class CategoryManagerTest extends TestCase
         // mock category
         $category = new Category();
         $category->setName('Category 1');
-        $this->categoryRepository->method('findOneBy')
+        $this->categoryRepository->expects($this->atLeastOnce())->method('findOneBy')
             ->with(['name' => 'Category 1'])->willReturn($category);
 
         // call tested method
@@ -141,7 +143,7 @@ class CategoryManagerTest extends TestCase
     public function testCreateCategory(): void
     {
         // simulate category not exists
-        $this->categoryRepository->method('findOneBy')->with(['name' => 'New Category'])
+        $this->categoryRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'New Category'])
             ->willReturn(null);
 
         // expect entity persist and flush
@@ -168,7 +170,7 @@ class CategoryManagerTest extends TestCase
     public function testCreateCategoryAlreadyExists(): void
     {
         // simulate category exists
-        $this->categoryRepository->method('findOneBy')->with(['name' => 'Existing Category'])
+        $this->categoryRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'Existing Category'])
             ->willReturn(new Category());
 
         // expect error handler call
@@ -191,10 +193,10 @@ class CategoryManagerTest extends TestCase
         // mock category
         $category = new Category();
         $category->setName('Old Name');
-        $this->categoryRepository->method('find')->with(1)->willReturn($category);
+        $this->categoryRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($category);
 
         // simulate category new name not exists
-        $this->categoryRepository->method('findOneBy')->with(['name' => 'New Name'])->willReturn(null);
+        $this->categoryRepository->expects($this->atLeastOnce())->method('findOneBy')->with(['name' => 'New Name'])->willReturn(null);
 
         // expect entity flush
         $this->entityManager->expects($this->once())->method('flush');
@@ -220,7 +222,7 @@ class CategoryManagerTest extends TestCase
         // mock category
         $category = new Category();
         $category->setName('Category to Delete');
-        $this->categoryRepository->method('find')->with(1)->willReturn($category);
+        $this->categoryRepository->expects($this->atLeastOnce())->method('find')->with(1)->willReturn($category);
 
         // expect entity remove and flush
         $this->entityManager->expects($this->once())->method('remove')->with($category);

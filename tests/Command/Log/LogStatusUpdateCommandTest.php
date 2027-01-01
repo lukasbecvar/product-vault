@@ -8,6 +8,7 @@ use App\Command\Log\LogStatusUpdateCommand;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class LogStatusUpdateCommandTest
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @package App\Tests\Command\Log
  */
+#[AllowMockObjectsWithoutExpectations]
 class LogStatusUpdateCommandTest extends TestCase
 {
     private CommandTester $commandTester;
