@@ -133,6 +133,7 @@ class UserPasswordUpdateControllerTest extends CustomTestCase
             'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
             'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
         ], json_encode([
+            'current-password' => 'test',
             'new-password' => ''
         ]) ?: null);
 
@@ -156,6 +157,7 @@ class UserPasswordUpdateControllerTest extends CustomTestCase
             'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
             'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
         ], json_encode([
+            'current-password' => 'test',
             'new-password' => '1'
         ]) ?: null);
 
@@ -179,6 +181,7 @@ class UserPasswordUpdateControllerTest extends CustomTestCase
             'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
             'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
         ], json_encode([
+            'current-password' => 'test',
             'new-password' => ByteString::fromRandom(130)
         ]) ?: null);
 
@@ -188,6 +191,53 @@ class UserPasswordUpdateControllerTest extends CustomTestCase
         // assert response
         $this->assertSame('Parameter "new-password" must be between 8 and 128 characters long!', $responseData['message']);
         $this->assertResponseStatusCodeSame(JsonResponse::HTTP_BAD_REQUEST);
+    }
+
+    /**
+     * Test update user password when current password is not set
+     *
+     * @return void
+     */
+    public function testUpdateUserPasswordWhenCurrentPasswordIsNotSet(): void
+    {
+        $this->client->request('PATCH', '/api/user/update/password', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
+        ], json_encode([
+            'new-password' => 'testtest'
+        ]) ?: null);
+
+        /** @var array<mixed> $responseData */
+        $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
+
+        // assert response
+        $this->assertSame('Parameter "current-password" is required!', $responseData['message']);
+        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_BAD_REQUEST);
+    }
+
+    /**
+     * Test update user password when current password is invalid
+     *
+     * @return void
+     */
+    public function testUpdateUserPasswordWhenCurrentPasswordIsInvalid(): void
+    {
+        $this->client->request('PATCH', '/api/user/update/password', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
+        ], json_encode([
+            'current-password' => 'invalid-password',
+            'new-password' => 'testtest'
+        ]) ?: null);
+
+        /** @var array<mixed> $responseData */
+        $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
+
+        // assert response
+        $this->assertSame('Current password is not valid!', $responseData['message']);
+        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_FORBIDDEN);
     }
 
     /**
@@ -202,6 +252,7 @@ class UserPasswordUpdateControllerTest extends CustomTestCase
             'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN'],
             'HTTP_AUTHORIZATION' => 'Bearer ' . $this->generateJwtToken()
         ], json_encode([
+            'current-password' => 'test',
             'new-password' => 'testtest'
         ]) ?: null);
 

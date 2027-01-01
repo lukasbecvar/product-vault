@@ -41,7 +41,7 @@ class AuthTokenValidateMiddleware
 
         // check if token set in request
         if (!empty($token)) {
-            if ($this->authManager->isTokenBlacklisted($token)) {
+            if ($this->authManager->isTokenBlacklisted($token) || $this->authManager->isTokenInvalidated($token)) {
                 $this->errorManager->handleError(
                     message: 'Invalid JWT Token',
                     code: JsonResponse::HTTP_UNAUTHORIZED

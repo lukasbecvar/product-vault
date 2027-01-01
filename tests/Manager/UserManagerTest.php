@@ -6,6 +6,7 @@ use DateTime;
 use App\Entity\User;
 use Monolog\Test\TestCase;
 use App\Manager\LogManager;
+use App\Manager\AuthManager;
 use App\Manager\UserManager;
 use App\Util\VisitorInfoUtil;
 use App\Manager\EmailManager;
@@ -28,6 +29,7 @@ class UserManagerTest extends TestCase
 {
     private UserManager $userManager;
     private LogManager & MockObject $logManagerMock;
+    private AuthManager & MockObject $authManagerMock;
     private EmailManager & MockObject $emailManagerMock;
     private ErrorManager & MockObject $errorManagerMock;
     private UserRepository & MockObject $userRepositoryMock;
@@ -39,6 +41,7 @@ class UserManagerTest extends TestCase
     {
         // mock dependencies
         $this->logManagerMock = $this->createMock(LogManager::class);
+        $this->authManagerMock = $this->createMock(AuthManager::class);
         $this->emailManagerMock = $this->createMock(EmailManager::class);
         $this->errorManagerMock = $this->createMock(ErrorManager::class);
         $this->userRepositoryMock = $this->createMock(UserRepository::class);
@@ -49,6 +52,7 @@ class UserManagerTest extends TestCase
         // create user manager instance
         $this->userManager = new UserManager(
             $this->logManagerMock,
+            $this->authManagerMock,
             $this->emailManagerMock,
             $this->errorManagerMock,
             $this->userRepositoryMock,
@@ -239,6 +243,9 @@ class UserManagerTest extends TestCase
         $this->entityManagerMock->expects($this->once())
             ->method('flush');
 
+        // expect user tokens invalidation
+        $this->authManagerMock->expects($this->once())->method('invalidateUserTokens');
+
         // expect save log call
         $this->logManagerMock->expects($this->once())->method('saveLog')->with(
             'user-manager',
@@ -395,6 +402,9 @@ class UserManagerTest extends TestCase
 
         // expect entity manager to persist and flush
         $this->entityManagerMock->expects($this->once())->method('flush');
+
+        // expect user tokens invalidation
+        $this->authManagerMock->expects($this->once())->method('invalidateUserTokens');
 
         // expect save log call
         $this->logManagerMock->expects($this->once())->method('saveLog')->with(

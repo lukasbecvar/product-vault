@@ -47,6 +47,7 @@ class UserPasswordUpdateController extends AbstractController
             content: new OA\JsonContent(
                 type: 'object',
                 properties: [
+                    new OA\Property(property: 'current-password', type: 'string', description: 'Current password', example: 'securePassword122'),
                     new OA\Property(property: 'new-password', type: 'string', description: 'New user password', example: 'securePassword123'),
                 ]
             )
@@ -115,6 +116,23 @@ class UserPasswordUpdateController extends AbstractController
         // get new password from request
         $data = $request->toArray();
         $newPassword = $data['new-password'] ?? null;
+        $currentPassword = $data['current-password'] ?? null;
+
+        // check if passwords have valid type
+        if (!is_string($newPassword ?? '') || !is_string($currentPassword ?? '')) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Parameters "current-password" and "new-password" must be strings!'
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        // check if current password is set
+        if ($currentPassword === null || $currentPassword === '') {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Parameter "current-password" is required!'
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
 
         // check if new password is set
         if ($newPassword === null || empty($newPassword)) {
@@ -130,6 +148,14 @@ class UserPasswordUpdateController extends AbstractController
                 'status' => 'error',
                 'message' => 'Parameter "new-password" must be between 8 and 128 characters long!'
             ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        // check if current password is valid
+        if (!$this->userManager->isUserPasswordValid($user, $currentPassword)) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Current password is not valid!'
+            ], JsonResponse::HTTP_FORBIDDEN);
         }
 
         // get user id
