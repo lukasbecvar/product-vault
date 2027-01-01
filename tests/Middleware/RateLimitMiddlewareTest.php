@@ -58,31 +58,7 @@ class RateLimitMiddlewareTest extends TestCase
         $this->appUtilMock->expects($this->atLeastOnce())->method('getEnvValue')->with('RATE_LIMIT_ENABLED')->willReturn('false');
 
         // expect cache manager to not be called
-        $this->cacheManagerMock->expects($this->never())->method('getCacheValue');
-
-        // call tested middleware
-        $this->middleware->onKernelRequest($this->requestEventMock);
-    }
-
-    /**
-     * Test request when current value is null
-     *
-     * @return void
-     */
-    public function testRequestWhenCurrentValueIsNull(): void
-    {
-        // simulate env configuration
-        $this->appUtilMock->method('getEnvValue')->willReturnMap([
-            ['RATE_LIMIT_ENABLED', 'true'],
-            ['RATE_LIMIT_INTERVAL', '60'],
-            ['RATE_LIMIT_LIMIT', '100']
-        ]);
-
-        // simulate cache manager to return null
-        $this->cacheManagerMock->method('getCacheValue')->willReturn(null);
-
-        // expect call save current value to cache
-        $this->cacheManagerMock->expects($this->once())->method('saveCacheValue')->with($this->stringContains('rate_limit:'), '1', 60);
+        $this->cacheManagerMock->expects($this->never())->method('incrementCacheValue');
 
         // call tested middleware
         $this->middleware->onKernelRequest($this->requestEventMock);
@@ -102,11 +78,12 @@ class RateLimitMiddlewareTest extends TestCase
             ['RATE_LIMIT_LIMIT', '100']
         ]);
 
-        // simulate cache manager to return 50
-        $this->cacheManagerMock->method('getCacheValue')->willReturn('50');
+        // simulate last request within limit
+        $this->cacheManagerMock->expects($this->once())->method('incrementCacheValue')
+            ->with($this->stringContains('rate_limit:'), 60)->willReturn(100);
 
-        // simulate update current rate limit to 51
-        $this->cacheManagerMock->expects($this->once())->method('saveCacheValue')->with($this->stringContains('rate_limit:'), '51', 60);
+        // expect error manager to not be called
+        $this->errorManagerMock->expects($this->never())->method('handleError');
 
         // call tested middleware
         $this->middleware->onKernelRequest($this->requestEventMock);
@@ -126,8 +103,8 @@ class RateLimitMiddlewareTest extends TestCase
             ['RATE_LIMIT_LIMIT', '100']
         ]);
 
-        // simulate cache manager to return 100
-        $this->cacheManagerMock->method('getCacheValue')->willReturn('100');
+        // simulate cache manager to return value over limit
+        $this->cacheManagerMock->method('incrementCacheValue')->willReturn(101);
 
         // expect error manager to be called
         $this->errorManagerMock->expects($this->once())->method('handleError');
