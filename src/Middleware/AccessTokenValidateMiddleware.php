@@ -43,10 +43,10 @@ class AccessTokenValidateMiddleware
         }
 
         // get access token from request
-        $providedToken = $request->headers->get('X-API-TOKEN');
+        $providedToken = (string) $request->headers->get('X-API-TOKEN');
 
         // check if access token is valid
-        if ($providedToken !== $this->appUtil->getEnvValue('API_TOKEN')) {
+        if (!hash_equals($this->appUtil->getEnvValue('API_TOKEN'), $providedToken)) {
             $this->errorManager->handleError(
                 message: 'Invalid access token.',
                 code: JsonResponse::HTTP_UNAUTHORIZED

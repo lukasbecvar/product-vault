@@ -46,7 +46,9 @@ class ProductCreateControllerTest extends CustomTestCase
      */
     public function testCreateProductWhenAuthTokenIsNotProvided(): void
     {
-        $this->client->request('POST', '/api/admin/product/create');
+        $this->client->request('POST', '/api/admin/product/create', [], [], [
+            'HTTP_X_API_TOKEN' => $_ENV['API_TOKEN']
+        ]);
 
         /** @var array<mixed> $responseData */
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);

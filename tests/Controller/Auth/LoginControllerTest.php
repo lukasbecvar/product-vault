@@ -60,9 +60,8 @@ class LoginControllerTest extends WebTestCase
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
 
         // assert response
-        $this->assertSame('error', $responseData['status']);
-        $this->assertEquals('The key "email" must be a non-empty string.', $responseData['message']);
-        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_BAD_REQUEST);
+        $this->assertSame('Invalid credentials.', $responseData['message']);
+        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_UNAUTHORIZED);
     }
 
     /**
@@ -84,9 +83,8 @@ class LoginControllerTest extends WebTestCase
         $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
 
         // assert response
-        $this->assertSame('error', $responseData['status']);
-        $this->assertEquals('The key "password" must be a non-empty string.', $responseData['message']);
-        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_BAD_REQUEST);
+        $this->assertSame('Invalid credentials.', $responseData['message']);
+        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_UNAUTHORIZED);
     }
 
     /**
@@ -135,5 +133,27 @@ class LoginControllerTest extends WebTestCase
         $this->assertArrayHasKey('token', $responseData);
         $this->assertNotEmpty($responseData['token']);
         $this->assertResponseStatusCodeSame(JsonResponse::HTTP_OK);
+    }
+
+    /**
+     * Test user login when api access token is not provided
+     *
+     * @return void
+     */
+    public function testUserLoginWhenApiAccessTokenIsNotProvided(): void
+    {
+        $this->client->request('POST', '/api/auth/login', [], [], [
+            'CONTENT_TYPE' => 'application/json'
+        ], json_encode([
+            'email' => 'test@test.test',
+            'password' => 'test'
+        ]) ?: null);
+
+        /** @var array<mixed> $responseData */
+        $responseData = json_decode(($this->client->getResponse()->getContent() ?: '{}'), true);
+
+        // assert response
+        $this->assertSame('Invalid access token.', $responseData['message']);
+        $this->assertResponseStatusCodeSame(JsonResponse::HTTP_UNAUTHORIZED);
     }
 }

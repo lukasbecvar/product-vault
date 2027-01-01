@@ -6,6 +6,9 @@ use App\Util\SecurityUtil;
 use App\Util\VisitorInfoUtil;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 /**
  * Class VisitorInfoUtilTest
@@ -14,9 +17,11 @@ use PHPUnit\Framework\MockObject\MockObject;
  *
  * @package App\Tests\Util
  */
+#[AllowMockObjectsWithoutExpectations]
 class VisitorInfoUtilTest extends TestCase
 {
     private SecurityUtil & MockObject $securityUtilMock;
+    private RequestStack $requestStack;
     private VisitorInfoUtil $visitorInfoUtil;
 
     protected function setUp(): void
@@ -29,8 +34,11 @@ class VisitorInfoUtilTest extends TestCase
             return htmlspecialchars($string, ENT_QUOTES | ENT_HTML5);
         });
 
+        // create request stack
+        $this->requestStack = new RequestStack();
+
         // create visitor info util instance
-        $this->visitorInfoUtil = new VisitorInfoUtil($this->securityUtilMock);
+        $this->visitorInfoUtil = new VisitorInfoUtil($this->requestStack, $this->securityUtilMock);
     }
 
     /**
@@ -40,23 +48,30 @@ class VisitorInfoUtilTest extends TestCase
      */
     public function testGetIpAddress(): void
     {
-        $_SERVER['HTTP_CLIENT_IP'] = '192.168.1.1';
-        $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.168.1.2';
-        $_SERVER['REMOTE_ADDR'] = '192.168.1.3';
+        $request = new Request([], [], [], [], [], [
+            'HTTP_CLIENT_IP' => '192.168.1.1',
+            'HTTP_X_FORWARDED_FOR' => '192.168.1.2',
+            'REMOTE_ADDR' => '192.168.1.3'
+        ]);
+        $this->requestStack->push($request);
 
-        // test test ip from HTTP
-        $ip = $this->visitorInfoUtil->getIP();
-        $this->assertEquals('192.168.1.1', $ip);
+        // test spoofed headers are ignored without trusted proxy
+        $this->assertEquals('192.168.1.3', $this->visitorInfoUtil->getIP());
 
-        // test get ip from HTTP_X_FORWARDED_FOR
-        $_SERVER['HTTP_CLIENT_IP'] = '';
-        $ip = $this->visitorInfoUtil->getIP();
-        $this->assertEquals('192.168.1.2', $ip);
+        // test get forwarded ip from trusted proxy
+        Request::setTrustedProxies(['192.168.1.3'], Request::HEADER_X_FORWARDED_FOR);
+        $this->assertEquals('192.168.1.2', $this->visitorInfoUtil->getIP());
+        Request::setTrustedProxies([], Request::HEADER_X_FORWARDED_FOR);
+    }
 
-        // test get ip from REMOTE_ADDR
-        $_SERVER['HTTP_X_FORWARDED_FOR'] = '';
-        $ip = $this->visitorInfoUtil->getIP();
-        $this->assertEquals('192.168.1.3', $ip);
+    /**
+     * Test get visitor ip address without request (cli)
+     *
+     * @return void
+     */
+    public function testGetIpAddressWithoutRequest(): void
+    {
+        $this->assertEquals('Unknown', $this->visitorInfoUtil->getIP());
     }
 
     /**

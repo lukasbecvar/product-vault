@@ -51,6 +51,7 @@ The application is primarily designed as a REST API but also includes console co
 | `API_TOKEN` | API access token for authentication | `1234` |
 | `APP_VERSION` | App version identifier | `1.0` |
 | `TRUSTED_HOSTS` | Trusted domain names | `^.*$` |
+| `TRUSTED_PROXIES` | Trusted reverse proxies (comma separated IP addresses or ranges, required for correct client IP and SSL detection behind proxy) | `10.0.0.0/8` |
 | `ALLOWED_IP_ADDRESSES` | Allowed ip addresses (use % for all IP addresses) | `%` |
 | `SSL_ONLY` | Enable only SSL traffic (true/false) | `false` |
 | `MAINTENANCE_MODE` | Enable maintenance mode (true/false) | `false` |
